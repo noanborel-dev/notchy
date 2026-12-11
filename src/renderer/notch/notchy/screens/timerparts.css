@@ -1,0 +1,80 @@
+/* Ported from docs/design/notchy/mockups/timer-v2/timer-v2.css (the owner's approved Timer v2 / Focus v2, 2026-11-13),
+   scoped under .ny-tv2 — the SET card (the drag ruler, the Start pill, the big thin readout; Focus adds the
+   Focus | Pomodoro switch above; its picks under went 2026-11-14) and the RUNNING pill (pause / ✕ discs, the end time, the bold
+   countdown, the label, the progress stroke round the border). Measurements are the design's; see its header.
+   The tint: the reference's amber; Focus in Apple's Focus indigo (FocusShared.tsx), the owner's one change. */
+.ny-tv2{--tint:#F0A35A;--rgb:240,163,90;--tile:rgba(255,255,255,.12);
+  --halo:drop-shadow(0 0 6px rgba(0,0,0,.28)) drop-shadow(0 1px 1px rgba(0,0,0,.25));
+  position:absolute;inset:0;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+.ny-tv2.focus{--tint:#5E5CE6;--rgb:94,92,230}
+.ny-tv2 button{all:unset;cursor:default;box-sizing:border-box}
+
+/* digits that count: each character in its own cell so only the one that changes moves */
+.ny-tv2 .num{display:inline-flex;white-space:nowrap}
+.ny-tv2 .num .d{position:relative;display:inline-block;overflow:hidden;text-align:center}
+.ny-tv2 .num .d span{display:inline-block}
+.ny-tv2 .num .d .out{position:absolute;left:0;top:0;width:100%}
+
+/* ---------- SET: the ruler, the start pill, the readout ---------- */
+.ny-tv2 .ruler{position:absolute;left:0;top:36px;width:350px;height:66px;cursor:ew-resize;touch-action:none;display:block}
+.ny-tv2 .start{position:absolute;left:22px;top:110px;height:32px;padding:0 16px;border-radius:16px;font-size:15px;font-weight:600;line-height:32px;white-space:nowrap;
+  background:rgba(var(--rgb),.22);color:var(--tint);transition:background .15s}
+.ny-tv2 .start:hover{background:rgba(var(--rgb),.30)}
+.ny-tv2 .read{position:absolute;right:22px;top:110px;font-size:38px;font-weight:300;line-height:32px;color:var(--tint);font-variant-numeric:tabular-nums;letter-spacing:-.6px;white-space:nowrap}
+/* Focus: the switch above the ruler (the island is 198 tall; the picks row under it went 2026-11-14, owner: "it's unnecessary") */
+.ny-tv2.set.focus .ruler{top:74px}
+.ny-tv2.set.focus .start,.ny-tv2.set.focus .read{top:148px}
+/* The foot row (2026-11-16, owner: the end time "in the middle" between Start and the duration): Start | Ends | readout in
+   one flex row, so the end time is centred in the gap whatever the button and readout widths. Measured in the e2e flow
+   focus-end-time: "Start Pomodoro" + a 38px 4:00:00 left 32px between them, so here the readout is 30px, the button
+   12px-padded, and the time sits under a small "Ends" with AM/PM smaller still. */
+.ny-tv2.set.focus .foot{position:absolute;left:22px;right:22px;top:148px;height:32px;display:flex;align-items:center;gap:6px}
+.ny-tv2.set.focus .foot .start,.ny-tv2.set.focus .foot .read{position:static;flex:none}
+.ny-tv2.set.focus .foot .start{padding:0 12px}
+.ny-tv2.set.focus .foot .read{font-size:30px;letter-spacing:-.5px}
+.ny-tv2.set.focus .ends{flex:1 1 auto;min-width:0;text-align:center;font-size:12px;line-height:14px;letter-spacing:-.1px;font-weight:600;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ny-tv2.set.focus .ends .ap{font-size:9px;font-weight:600;margin-left:2px}
+.ny-tv2.set.focus .ends .lbl{display:block;width:max-content;margin:0 auto;font-size:10.5px;line-height:12px;font-weight:500;color:rgba(255,255,255,.45)}
+.ny-tv2 .seg{position:absolute;left:50%;top:42px;transform:translateX(-50%);height:26px;padding:2px;border-radius:13px;background:var(--tile);display:flex;box-sizing:border-box}
+.ny-tv2 .seg button{position:relative;z-index:1;width:84px;text-align:center;font-size:12px;font-weight:600;line-height:22px;color:rgba(255,255,255,.6);transition:color .2s}
+.ny-tv2 .seg button.on{color:#fff}
+.ny-tv2 .seg .thumb{position:absolute;left:2px;top:2px;width:84px;height:22px;border-radius:11px;background:rgba(255,255,255,.22);box-shadow:0 1px 3px rgba(0,0,0,.30);transition:transform .35s cubic-bezier(.3,1.25,.4,1)}
+.ny-tv2 .seg.pomo .thumb{transform:translateX(84px)}
+.ny-tv2.reduce .seg .thumb{transition:transform .16s ease}
+
+/* ---------- RUNNING: the pill with the progress stroke round its border (150 tall) ---------- */
+.ny-tv2 .btn{position:absolute;top:61px;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.ny-tv2 .btn svg{display:block;position:absolute}
+.ny-tv2 .btn .pg.play{margin-left:3px}
+.ny-tv2 .btn.pause{left:42px;background:rgba(255,255,255,.14)}
+.ny-tv2 .btn.pause:hover{background:rgba(255,255,255,.20)}
+.ny-tv2 .btn.close{right:42px;background:rgba(255,69,58,.24)}
+.ny-tv2 .btn.close:hover{background:rgba(255,69,58,.36)}
+.ny-tv2 .mid{position:absolute;left:100px;right:100px;top:50px;text-align:center}
+.ny-tv2 .mid .end{height:16px;font-size:13px;font-weight:500;line-height:16px;color:rgba(255,255,255,.55);display:flex;justify-content:center;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+.ny-tv2 .mid .end svg{display:block}
+.ny-tv2 .mid .big{font-size:42px;font-weight:700;line-height:44px;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.8px;white-space:nowrap;display:flex;justify-content:center}
+/* SF Pro 42/700 tabular with the -.8 tracking: a digit cell 25.1, the colon 9.7 — "13:12" measures 110, the design's
+   (measured 2026-11-13: the colon 10.48 at 42 px; the design's "13:12" 110 CSS px in its 2x frame) */
+.ny-tv2 .mid .big .d{width:25.1px}
+.ny-tv2 .mid .big .d.colon{width:9.7px}
+.ny-tv2 .mid .lbl{font-size:13.5px;font-weight:500;line-height:16px;color:rgba(255,255,255,.55)}
+.ny-tv2 .mid .lbl.break{color:rgba(255,255,255,.85)}
+.ny-tv2 .prog{position:absolute;left:0;bottom:0;pointer-events:none;overflow:visible}
+.ny-tv2 .prog path{fill:none;stroke-width:6;stroke-linecap:round}
+.ny-tv2 .prog .track{stroke:rgba(120,120,128,.50)}   /* dark grey on the black, a quiet grey on the glass */
+.ny-tv2 .prog .left{stroke:var(--tint)}
+.ny-tv2 .prog .left.break{stroke:rgba(255,255,255,.80)}
+
+/* SF Symbol replace effect on pause ↔ play; reduced motion fades only */
+@keyframes ny-tv2-pg-in{from{transform:scale(.6);opacity:0;filter:blur(4px)}to{transform:scale(1);opacity:1;filter:blur(0)}}
+@keyframes ny-tv2-pg-out{from{transform:scale(1);opacity:1;filter:blur(0)}to{transform:scale(.6);opacity:0;filter:blur(4px)}}
+@keyframes ny-tv2-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes ny-tv2-fade-out{from{opacity:1}to{opacity:0}}
+.ny-tv2 .pg.in{animation:ny-tv2-pg-in 200ms cubic-bezier(.3,.7,.3,1)}
+.ny-tv2 .pg.out{animation:ny-tv2-pg-out 200ms cubic-bezier(.3,.7,.3,1) forwards}
+.ny-tv2.reduce .pg.in{animation-name:ny-tv2-fade-in}
+.ny-tv2.reduce .pg.out{animation-name:ny-tv2-fade-out}
+
+/* ---------- on macOS's glass (the frost, MusicGlass.tsx): the design's halos under the readout and the pill's type ---------- */
+.ny-tv2.glass .read,.ny-tv2.glass .mid,.ny-tv2.glass .ends,.ny-tv2.glass .seg button{filter:var(--halo)}

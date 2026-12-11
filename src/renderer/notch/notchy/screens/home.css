@@ -1,0 +1,177 @@
+/* Home v2 — the widget dashboard, ported from the design board's home-v2/home.css (the owner's approved look,
+   2026-11-13), scoped under .ny-home. The island is 600 wide; a 4-column grid (18 pt margins, 12 pt gaps, 132 pt
+   columns, 118 pt rows, from 44 under the top); tiles white .12 at radius 14, names #fff, 1 × 1 or 2 × 1. Rows pack
+   from the user's order (shared/notchy-home.ts). "Everything" shows every row; "Pages" one row per page with dots.
+   Edit mode: the tiles jiggle, a minus removes, a tray adds back, a drag reorders. The board's tokens (base.css :root)
+   stand on the glass and on the black look alike. --spring is the board's soft spring (HomeScreen.tsx sets it). */
+.ny-home{position:absolute;inset:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;user-select:none;
+  --text-2:rgba(255,255,255,.72);--text-3:rgba(255,255,255,.66);--tile:rgba(255,255,255,.12);--track:rgba(255,255,255,.22);--track-fill:rgba(255,255,255,.78);
+  --blue:#0A84FF;--blue-text:#5AB0FF;--green:#30D158;--orange:#FF9F0A;--indigo:#5E5CE6;--red:#FF6B5B;
+  --halo:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+/* 2026-11-15 (owner: "a weird black blur behind" the words): the halo is one tight 1 px shadow, was a 6 px ring. */
+.ny-home button{all:unset;cursor:default}
+/* On glass, every view: the tiles are darker cards on the lighter glass (owner, 2026-11-13, flipping Liquid glass against
+   Light over his cave wallpaper: "all the cards should have a slightly darker background. Maybe a little darker than the
+   current liquid glass"; was white .12, a lighter card). Light and Clearest go darker still (light-tint.css, .42). The
+   black look keeps the board's white .12. */
+.ny-home.glass{--tile:rgba(0,0,0,.18)}   /* 2026-11-15 (owner: "really not transparent at all"): .24 → .18 */
+/* 2026-11-14, evening (owner, live: "the tiles could be frosted a tiny bit more… it's not frosted at all, it's just
+   slightly darker"): on glass a tile wears the painted frost of the agents list (glass.css --yg-grain / --yg-veil /
+   --yg-tile-rim: a milky veil and a fine grain over the dark base, an inner glow, a lit top rim, a soft inner shade at
+   the bottom) — a backdrop-filter has nothing in the page to blur. Hover brightens the veil; the tiles do not move (edit
+   mode jiggles and drags them). */
+.ny-home.glass .tile{background:var(--yg-grain) repeat 0 0/140px 140px,var(--yg-veil),var(--tile);box-shadow:var(--yg-tile-rim)}
+.ny-home.glass:not(.edit) .tile:hover{background:var(--yg-grain) repeat 0 0/140px 140px,var(--yg-veil-hover),var(--tile);box-shadow:var(--yg-tile-rim-pop)}
+.ny-home.glass .tile{transition:left .55s var(--spring),top .55s var(--spring),transform .4s var(--spring),opacity .3s ease,box-shadow 160ms ease}
+.ny-home .lb{filter:var(--halo)}
+
+/* the ears beside the notch: Home, and Edit / Done */
+.ny-home .ear{position:absolute;top:0;height:32px;line-height:32px;font-size:13px;font-weight:600;letter-spacing:-.1px;white-space:nowrap;color:#fff;filter:var(--halo)}
+.ny-home .ear.l{left:19px} .ny-home .ear.r{right:19px}
+.ny-home .ear.r.btn{color:var(--blue-text);font-weight:600;padding:0 8px;margin-right:-8px}   /* the padding is the click's, not the look's: the word alone was a small target */
+
+/* the grid: in Pages it slides a page (600) at a time */
+.ny-home .grid{position:absolute;left:0;top:44px;width:600px;will-change:transform;transition:transform .7s var(--spring)}
+.ny-home .grid.drag,.ny-home.still .grid{transition:none}
+.ny-home{--ny-panel-r:40px;--ny-inset:18px;--ny-tile-r:calc(var(--ny-panel-r) - var(--ny-inset))}
+/* Concentric corners (owner, 2026-11-14; Apple's rule): a tile's radius is the panel's (MusicGlass r, 40) minus the gap
+   between them (18 on every side, measured e2e: glass 724…1324 × …316, tiles 742…1306 × …298) — 22, was 14. */
+.ny-home .tile{position:absolute;width:132px;height:118px;border-radius:var(--ny-tile-r);background:var(--tile);overflow:visible;
+  transition:left .55s var(--spring),top .55s var(--spring),transform .4s var(--spring),opacity .3s ease;transform-origin:50% 50%}
+.ny-home.still .tile,.ny-home.reduce .tile{transition:none}
+.ny-home .tile.w2{width:276px}
+.ny-home .tile>.clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
+.ny-home .tile.music>.clip{overflow:visible}
+.ny-home .tile.in{animation:ny-pop .5s var(--spring)}
+@keyframes ny-pop{from{transform:scale(.6);opacity:0}}
+.ny-home .tile.out{transform:scale(.6);opacity:0;pointer-events:none}
+
+/* ---- music (2 × 1): the record, title, artist, transport, scrub ---- */
+.ny-home .tile.music .title{position:absolute;left:112px;right:14px;top:16px;font-size:15px;line-height:18px;font-weight:700;color:#fff;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ny-home .tile.music .artist{position:absolute;left:112px;right:14px;top:35px;font-size:13px;line-height:16px;font-weight:500;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ny-home .tile.music .tr{position:absolute;display:block;filter:var(--halo)}
+.ny-home .tile.music .tr svg{display:block;width:100%;height:100%}
+.ny-home .tile.music .rew{left:132px;top:62px;width:22px;height:13.6px}
+.ny-home .tile.music .ff{left:208px;top:62px;width:22px;height:13.6px}
+.ny-home .tile.music .pause{left:174px;top:58px;width:14px;height:19px}
+.ny-home .tile.music .lyr{position:absolute;right:14px;top:58px;width:19px;height:19px;display:block;filter:var(--halo)}
+.ny-home .tile.music .lyr svg{display:block;width:100%;height:100%}
+.ny-home .tile.music .scrub{position:absolute;left:112px;right:14px;top:94px;height:4px;border-radius:2px;background:var(--track);overflow:hidden}
+.ny-home .tile.music .scrub i{position:absolute;left:0;top:0;bottom:0;background:var(--track-fill);border-radius:2px}
+
+/* ---- music with nothing playing (2026-11-13): the record at rest, the app's name, Play (white, the one to press) and,
+   for Apple Music, Playlists; the list is two columns of four in the same tile ---- */
+.ny-home .tile.music .title.idle{top:24px;font-size:17px;line-height:20px}
+.ny-home .tile.music .idle-acts{position:absolute;left:112px;right:14px;top:60px;display:flex;gap:8px}
+.ny-home .tile.music .idle-acts button{height:32px;border-radius:16px;display:flex;align-items:center;gap:6px;padding:0 12px;box-sizing:border-box;font-size:13px;font-weight:600;white-space:nowrap;transition:transform .3s var(--spring),background .2s}
+.ny-home .tile.music .idle-acts button:active{transform:scale(.95)}
+.ny-home .tile.music .idle-acts svg{width:11px;height:11px;display:block;flex:none}
+/* Play is a white round button (32 + 8 + Playlists 88 fits the 150 beside the record; with its word it did not) */
+.ny-home .tile.music .idle-acts .ip{background:#fff;color:#111;width:32px;padding:0;justify-content:center;flex:none}
+.ny-home .tile.music .idle-acts .ip svg{width:12px;height:13px;margin-left:2px}
+.ny-home .tile.music .idle-acts .il{background:rgba(255,255,255,.14);color:#fff;min-width:0;overflow:hidden}
+.ny-home .tile.music .idle-acts .il:hover{background:rgba(255,255,255,.2)}
+.ny-home .tile.music .pl{position:absolute;inset:0}
+.ny-home .tile.music .plh{position:absolute;left:14px;right:10px;top:10px;height:20px;display:flex;align-items:center;font-size:13px;font-weight:600;color:#fff}
+.ny-home .tile.music .plh span{flex:1}
+.ny-home .tile.music .plx{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#fff}
+.ny-home .tile.music .plx svg{width:9px;height:9px;display:block}
+.ny-home .tile.music .plg{position:absolute;left:10px;right:10px;top:34px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:20px;column-gap:8px;row-gap:0}
+.ny-home .tile.music .pli{display:flex;align-items:center;gap:6px;min-width:0;padding:0 4px;border-radius:6px;font-size:12.5px;line-height:20px;font-weight:500;color:#fff;transition:background .15s}
+.ny-home .tile.music .pli:hover{background:rgba(255,255,255,.12)}
+.ny-home .tile.music .pli svg{width:10px;height:10px;display:block;flex:none;opacity:.8}
+.ny-home .tile.music .pli span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ny-home .tile.music .ple{position:absolute;left:14px;top:52px;font-size:13px;color:var(--text-3)}
+
+/* ---- batteries: the rings and the charge ---- */
+.ny-home .tile.battery .bring{position:absolute;width:46px;height:46px}
+.ny-home .tile.battery .bring>svg{position:absolute;inset:0;width:46px;height:46px;transform:rotate(-90deg)}
+.ny-home .tile.battery .bring .g{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.ny-home .tile.battery .bring .g svg{position:static;width:21px;height:21px;transform:none}
+.ny-home .tile.battery .bring .bolt{position:absolute;right:-3px;top:-3px;width:16px;height:16px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(20,24,30,.9)}
+.ny-home .tile.battery .bring .bolt svg{position:static;width:9px;height:9px;transform:none}
+.ny-home .tile.battery .pct{position:absolute;left:70px;top:62px;width:46px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ny-home .tile.battery .pct b{font-size:15px;line-height:17px;font-weight:600;color:#fff;letter-spacing:-.2px}
+.ny-home .tile.battery .pct.charging b{color:var(--green)}
+.ny-home .tile.battery .pct.low b{color:#FF5C56}
+.ny-home .tile.battery .pct span{font-size:10px;line-height:12px;font-weight:600;color:var(--text-3)}
+
+/* ---- quick toggles: a 38 pt circle and a word under it ---- */
+.ny-home .tile.toggles .tgw{position:absolute;width:38px;text-align:center}
+.ny-home .tile.toggles .tg{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#fff;transition:background .2s,transform .3s var(--spring)}
+.ny-home .tile.toggles .tg svg{width:20px;height:20px;display:block;fill:currentColor}
+.ny-home .tile.toggles .tg.on{background:#fff;color:#111}
+.ny-home .tile.toggles .tg:active{transform:scale(.92)}
+.ny-home .tile.toggles .tl{margin-top:3px;font-size:10px;line-height:12px;font-weight:600;color:var(--text-2);letter-spacing:-.1px}
+
+/* ---- Timer & Focus starts ---- */
+/* 2026-11-13 (owner, try-all 78c5a906: "still off" — "Timer 15:00" ran past the pill, the time on its edge): 18 + 7 + the
+   word + 7 + the time + 19 of padding was ~124 in a 112 pill. Now 8 pt in from the tile, 8 pt padding both sides, 16 pt
+   glyph, 5 pt gaps, 12.5 pt type: 16 + 5 + "Timer" 34 + 5 + "15:00" 35 + 16 = 111 in 116 (measured on the e2e shot; at
+   9 + 6 it missed by a point and read "Ti…"). The word gives way (ellipsis) before the time ever does. */
+.ny-home .tile.starts .st{position:absolute;left:8px;right:8px;height:44px;border-radius:12px;background:rgba(255,255,255,.10);display:flex;align-items:center;padding:0 8px;gap:5px;transition:background .2s;box-sizing:border-box;overflow:hidden}
+.ny-home .tile.starts .st.timer{top:12px} .ny-home .tile.starts .st.focus{top:62px}
+.ny-home .tile.starts .st svg{width:16px;height:16px;display:block;flex:none}
+.ny-home .tile.starts .st .nm{font-size:12.5px;line-height:16px;font-weight:600;letter-spacing:-.1px;color:#fff;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ny-home .tile.starts .st .ct{font-size:12.5px;line-height:16px;font-weight:600;color:var(--text-3);font-variant-numeric:tabular-nums;flex:none}
+.ny-home .tile.starts .st.timer.run .ct{color:var(--orange)} .ny-home .tile.starts .st.focus.run .ct{color:#8683FF}   /* DND indigo, lifted for 3:1 on the tile */
+.ny-home .tile.starts .st.run{background:rgba(255,255,255,.16)}
+
+/* ---- Today ---- */
+.ny-home .tile.todo .hd{position:absolute;left:14px;right:12px;top:10px;height:20px;display:flex;align-items:center}
+.ny-home .tile.todo .hd .t{font-size:15px;line-height:20px;font-weight:600;color:var(--blue-text);flex:1}
+.ny-home .tile.todo .hd .n{font-size:15px;line-height:20px;font-weight:600;color:var(--text-2);font-variant-numeric:tabular-nums}
+.ny-home .tile.todo .hd .add{width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.14);margin-left:10px;display:flex;align-items:center;justify-content:center}
+.ny-home .tile.todo .hd .add svg{width:10px;height:10px;display:block}
+.ny-home .tile.todo .rows{position:absolute;left:14px;right:12px;top:34px;bottom:4px;overflow:auto;scrollbar-width:none}
+.ny-home .tile.todo .rows::-webkit-scrollbar{display:none}
+.ny-home .tile.todo .row{height:26px;display:flex;align-items:center;gap:10px}
+.ny-home .tile.todo .row .c{width:18px;height:18px;border-radius:50%;border:1.6px solid rgba(255,255,255,.5);flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;transition:background .2s,border-color .2s,transform .3s var(--spring)}
+.ny-home .tile.todo .row .c svg{width:10px;height:10px;display:none}
+.ny-home .tile.todo .row.done .c{background:var(--blue);border-color:var(--blue)}
+.ny-home .tile.todo .row.done .c svg{display:block}
+.ny-home .tile.todo .row .x{flex:1;min-width:0;font-size:13.5px;line-height:18px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .2s}
+.ny-home .tile.todo .row.done .x{color:rgba(255,255,255,.45);text-decoration:line-through}
+/* remove: a small × at the row's end, there on hover (the board's rows had none; the owner asked for remove) */
+.ny-home .tile.todo .row .rmv{width:18px;height:18px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55);opacity:0;transition:opacity .15s}
+.ny-home .tile.todo .row:hover .rmv{opacity:1}
+.ny-home .tile.todo .row .rmv svg{width:9px;height:9px;display:block}
+/* all:unset zeroed the padding, so the caret sat on the clip edge (owner crop 2026-11-15): 3px back, given back by the margin. */
+.ny-home .tile.todo .row input{all:unset;flex:1;min-width:0;padding:0 2px 0 3px;margin-left:-3px;font:inherit;font-size:13.5px;line-height:18px;color:#fff;caret-color:var(--blue-text);cursor:text}
+.ny-home .tile.todo .row input::placeholder{color:rgba(255,255,255,.4)}
+.ny-home .tile.todo .empty{position:absolute;left:14px;right:12px;top:58px;font-size:13px;line-height:16px;color:var(--text-3)}
+
+/* ---- dots (Pages) ---- */
+.ny-home .dots{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:6px;height:7px}
+.ny-home .dots i{display:block;width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.35);transition:width .4s var(--spring),background .2s}
+.ny-home .dots i.on{width:22px;background:#fff}
+
+/* ---- edit mode ---- */
+.ny-home.edit .tile{animation:ny-jig var(--jd,.3s) ease-in-out infinite alternate;animation-delay:var(--jo,0s)}
+.ny-home.edit .tile.in{animation:ny-pop .5s var(--spring),ny-jig var(--jd,.3s) ease-in-out .5s infinite alternate}
+.ny-home.edit.reduce .tile,.ny-home.edit.still .tile{animation:none}
+@keyframes ny-jig{from{rotate:-1.1deg}to{rotate:1.1deg}}
+.ny-home.edit .tile.drag{animation:none;transition:transform .2s;transform:scale(1.06);z-index:10;
+  box-shadow:0 14px 34px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.3)}
+.ny-home .tile .rm{position:absolute;left:-7px;top:-7px;width:22px;height:22px;border-radius:50%;background:#8e8e93;display:none;align-items:center;justify-content:center;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.ny-home .tile .rm::after{content:"";width:10px;height:2px;background:#fff;border-radius:1px}
+.ny-home.edit .tile .rm{display:flex}
+/* the tray: Add + chips, and Everything | Pages */
+.ny-home .tray{position:absolute;left:18px;right:18px;height:58px;display:none;align-items:center;gap:10px}
+.ny-home.edit .tray{display:flex}
+.ny-home .tray .lb{font-size:12px;font-weight:600;color:var(--text-3);margin-right:2px}
+.ny-home .tray .chips{display:flex;align-items:center;gap:10px;min-width:0}
+.ny-home .tray .chip{height:44px;border-radius:12px;background:rgba(255,255,255,.10);display:flex;align-items:center;gap:9px;padding:0 12px 0 8px;transition:background .2s,transform .3s var(--spring);box-sizing:border-box}
+.ny-home .tray .chip:hover{background:rgba(255,255,255,.16)}
+.ny-home .tray .chip:active{transform:scale(.96)}
+.ny-home .tray .chip .ic{width:28px;height:28px;border-radius:7px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex:none}
+.ny-home .tray .chip .ic svg{width:16px;height:16px;display:block}
+.ny-home .tray .chip b{font-size:13px;font-weight:600;color:#fff;white-space:nowrap}
+.ny-home .tray .empty{font-size:12.5px;color:var(--text-3)}
+.ny-home .tray .seg{margin-left:auto;height:30px;border-radius:15px;background:rgba(255,255,255,.10);display:flex;padding:3px;gap:2px;box-sizing:border-box}
+.ny-home .tray .seg i{font-style:normal;font-size:12px;font-weight:600;color:var(--text-2);line-height:24px;padding:0 11px;border-radius:12px;transition:background .2s,color .2s}
+.ny-home .tray .seg i.on{background:#fff;color:#111}
+/* Tile blur (2026-11-15, glass.css "Tile blur"): a native blurred view is under each tile, so the painted grain and veil go
+   and a tile is the light tint (.22) with the thin lit rim. Specific enough to win over light-tint.css too. */
+:root[data-tile-blur=native] .ny-home .tile,:root[data-tile-blur=native] .ny-home .tile.todo{background:rgba(0,0,0,.13);box-shadow:var(--yg-tile-rim);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-tile-blur=native] .ny-home:not(.edit) .tile:hover{background:rgba(0,0,0,.10);box-shadow:var(--yg-tile-rim-pop)}

@@ -1,0 +1,147 @@
+/* The music card: the compact pill from docs/design/notchy/mockups/music.html (v4, passed 2026-11-11); the vinyl player
+   and the lyrics card from the design board's home-v2 (player.html, lyrics.html — the owner's approved look,
+   2026-11-13), scoped under .ny-music. --spring-soft is the board's soft spring (MusicParts.tsx sets it). */
+.ny-music{--tint:#a88e98;--tint-dim:#8f7981;--sp-green:#1ED760;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+.ny-music .art{position:absolute;overflow:hidden;background:#2a2f55;corner-shape:squircle}
+.ny-music .art svg,.ny-music .art img{display:block;width:100%;height:100%;object-fit:cover}
+.ny-music button{all:unset;cursor:default}
+
+/* compact */
+.ny-music.cmp .art{left:8px;top:6px;width:20px;height:20px;border-radius:5px}
+.ny-music.cmp .wave{position:absolute;right:8.5px;top:5px;width:21px;height:22px}
+
+/* ===== the vinyl player (home-v2 player.html, the owner's approved look 2026-11-13), 350 × 272 =====
+   The board's tokens on the glass: --text-2 .72, --text-3 .66, the halo, the track .22 / .78. The same values stand on
+   the black look (the board drew both). */
+.ny-music.vinyl,.ny-music.lyrics{position:absolute;inset:0;--text-2:rgba(255,255,255,.72);--text-3:rgba(255,255,255,.66);--halo:drop-shadow(0 0 6px rgba(0,0,0,.28)) drop-shadow(0 1px 1px rgba(0,0,0,.25));--track:rgba(255,255,255,.22);--track-fill:rgba(255,255,255,.78)}
+.ny-music.vinyl .meta{position:absolute;left:152px;top:52px;right:50px;height:104px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.ny-music.vinyl .meta .title{font-size:17.5px;line-height:21px;font-weight:700;color:#fff;letter-spacing:-.3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;filter:var(--halo)}
+.ny-music.vinyl .meta .artist{font-size:15px;line-height:19px;font-weight:500;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;filter:var(--halo)}
+/* the Music look */
+.ny-music.vinyl.music .wave{position:absolute;right:20px;top:58px;width:20px;height:14px;filter:var(--halo)}
+.ny-music.vinyl.music .lyr{position:absolute;right:20px;top:122px;width:20px;height:20px;display:block;filter:var(--halo)}
+.ny-music.vinyl .lyr svg{display:block;width:100%;height:100%}
+/* the Spotify look: Spotify's own type and shapes, the white mark top right */
+.ny-music.vinyl.spotify,.ny-music.lyrics.spotify{font-family:"Avenir Next",-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif}
+.ny-music.vinyl.spotify .meta{right:56px}
+.ny-music.vinyl.spotify .meta .title{font-size:17px;letter-spacing:-.1px}
+.ny-music.vinyl.spotify .meta .artist{font-size:14px;line-height:18px}
+.ny-music.vinyl .logo,.ny-music.lyrics .logo{position:absolute;right:20px;top:6px;width:21px;height:21px;opacity:.95;filter:var(--halo)}
+.ny-music.vinyl.spotify .lyr{position:absolute;right:22px;top:104px;width:20px;height:20px;display:block;filter:var(--halo)}
+.ny-music.vinyl .bar{position:absolute;left:19px;right:19px;top:180px;height:4px;border-radius:2px;background:rgba(255,255,255,.30)}
+.ny-music.vinyl .bar i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:2px}
+.ny-music.vinyl .time{position:absolute;top:189px;font-size:11px;line-height:13px;font-weight:500;color:var(--text-2);font-variant-numeric:tabular-nums;filter:var(--halo)}
+.ny-music.vinyl .time.l{left:19px} .ny-music.vinyl .time.r{right:19px}
+.ny-music .ctl{position:absolute;display:block}
+.ny-music .ctl svg{display:block;width:100%;height:100%;filter:var(--halo)}
+.ny-music.vinyl .shuffle{left:19px;top:220px;width:20px;height:20px}
+.ny-music.vinyl .prev{left:86px;top:221px;width:18px;height:18px}
+.ny-music.vinyl .play{left:151px;top:206px;width:48px;height:48px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.ny-music.vinyl .play svg{width:17px;height:17px;display:block;filter:none}
+.ny-music.vinyl .next{left:246px;top:221px;width:18px;height:18px}
+/* Shuffle and Queue, the card's only two extras (owner, 2026-11-14): white 70 % at rest, Spotify green while on —
+   Shuffle with the small green dot under it, as Spotify draws it. */
+.ny-music.vinyl .shuffle,.ny-music.vinyl .queue{top:220px;width:20px;height:20px;color:rgba(255,255,255,.72)}
+.ny-music.vinyl .queue{left:auto;right:19px}
+.ny-music.vinyl .shuffle.on,.ny-music.vinyl .queue.on{color:var(--sp-green)}
+.ny-music.vinyl .shuffle.on::after{content:"";position:absolute;left:50%;bottom:-7px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--sp-green)}
+/* the Queue view, in the record's place */
+.ny-music.vinyl .queue-list{position:absolute;left:19px;right:19px;top:40px;height:128px;overflow:hidden;filter:var(--halo)}
+.ny-music.vinyl .queue-list .qh{font-size:15px;line-height:20px;font-weight:700;color:#fff;margin-bottom:6px}
+.ny-music.vinyl .queue-list .qr{display:flex;gap:8px;align-items:baseline;font-size:13.5px;line-height:20px;white-space:nowrap;overflow:hidden}
+.ny-music.vinyl .queue-list .qr b{font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.ny-music.vinyl .queue-list .qr span{color:var(--text-2);overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.ny-music.vinyl .queue-list .qe{font-size:13.5px;line-height:20px;color:var(--text-2)}
+
+/* ===== the lyrics card (home-v2 lyrics.html), 620 × 250 ===== */
+/* the colour layer: the song's colours as soft moving fields on the glass (under the content, over the frost) */
+.ny-aurora{position:absolute;inset:0;background:rgba(18,14,36,.62);overflow:hidden;opacity:.94;pointer-events:none}
+.ny-aurora i{position:absolute;display:block;border-radius:50%;filter:blur(38px);will-change:transform;transition:background-color .3s ease}
+/* 2026-11-15: a palette that lands cross-fades over 300 ms from the wait's neutral dark or the previous song's fields. */
+.ny-aurora .b1{left:-10%;top:-20%;width:62%;height:120%;opacity:.95;animation:ny-aur1 23s ease-in-out infinite alternate}
+.ny-aurora .b2{left:44%;top:-40%;width:58%;height:110%;opacity:.92;animation:ny-aur2 29s ease-in-out infinite alternate}
+.ny-aurora .b3{left:40%;top:40%;width:64%;height:120%;opacity:.80;animation:ny-aur3 26s ease-in-out infinite alternate}
+.ny-aurora .b4{left:-6%;top:55%;width:44%;height:90%;opacity:.62;animation:ny-aur4 21s ease-in-out infinite alternate}
+@keyframes ny-aur1{to{transform:translate(14%,18%) scale(1.12)}}
+@keyframes ny-aur2{to{transform:translate(-18%,22%) scale(1.08)}}
+@keyframes ny-aur3{to{transform:translate(-14%,-20%) scale(1.15)}}
+@keyframes ny-aur4{to{transform:translate(22%,-16%) scale(.92)}}
+.ny-aurora.still i{animation:none}
+/* the stack: a wide column on the right, faded at both ends */
+.ny-music.lyrics .stack{position:absolute;left:160px;right:24px;top:34px;height:154px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 82%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 82%,transparent 100%)}
+.ny-music.lyrics .ln{position:absolute;left:0;width:100%;top:0;font-size:22px;line-height:27px;font-weight:700;letter-spacing:-.2px;color:#fff;
+  overflow-wrap:break-word;transform-origin:0 0;filter:blur(0);opacity:1;
+  transition:top 1s var(--spring-soft),transform .9s var(--spring-soft),opacity .6s ease,filter .6s ease;
+  text-shadow:0 1px 2px rgba(0,0,0,.25)}
+/* neighbours are laid out at 128 % width and scaled .78, so they fill the column with the line breaks they would have at 17 px */
+.ny-music.lyrics .ln.d1,.ny-music.lyrics .ln.d2,.ny-music.lyrics .ln.d3{width:128.2%}
+.ny-music.lyrics .ln.d1{transform:scale(.78);opacity:.58;filter:blur(.7px)}
+.ny-music.lyrics .ln.d2{transform:scale(.78);opacity:.34;filter:blur(1.5px)}
+.ny-music.lyrics .ln.d3{transform:scale(.78);opacity:.18;filter:blur(2.4px)}
+.ny-music.lyrics .ln.past{color:rgba(255,255,255,.92)}
+.ny-music.lyrics.still .ln{transition:none}
+/* the control row under the record, and the lit lyrics mark at the right end */
+.ny-music.lyrics .nolyr{position:absolute;left:160px;right:24px;top:34px;height:154px;display:flex;flex-direction:column;justify-content:center;
+  opacity:0;transition:opacity .45s ease;pointer-events:none}
+.ny-music.lyrics .nolyr.on{opacity:1}
+.ny-music.lyrics.still .nolyr{transition:none}
+.ny-music.lyrics .nolyr .t{font-size:27px;line-height:32px;font-weight:700;letter-spacing:-.2px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.25);
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}
+.ny-music.lyrics .nolyr .a{margin-top:6px;font-size:19px;line-height:23px;font-weight:700;letter-spacing:-.15px;color:#fff;opacity:.58;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+/* 2026-11-15, later (owner: bigger): the line 13 → 15.5 px (top 193 → 190, same baseline), the no-lyrics title 22 → 27,
+   its artist 17 → 19.
+   the song's name while lyrics play (2026-11-15, LYRICS_TITLE_LOOK): one 13 px line, the title semi-bold, the artist
+   dimmer, truncated. a: just above the bar, in the lyrics column; b: a quiet header at the top of that column. */
+.ny-music.lyrics .songline{position:absolute;left:160px;right:66px;font-size:15.5px;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;filter:var(--halo)}
+.ny-music.lyrics .songline b{font-weight:600}
+.ny-music.lyrics .songline span{font-weight:500;color:var(--text-2)}
+.ny-music.lyrics.tl-a .songline{top:190px}
+/* b: under the notch's fade, the header takes the column's top and the lines move down by its height */
+.ny-music.lyrics.tl-b .songline{top:30px;opacity:.85}
+.ny-music.lyrics.tl-b .stack,.ny-music.lyrics.tl-b .nolyr{top:50px;height:138px}
+.ny-music.lyrics .ctr{position:absolute;left:24px;top:166px;width:112px;height:30px}
+.ny-music.lyrics .tr{position:absolute;display:block;filter:var(--halo)}
+.ny-music.lyrics .tr svg{display:block;width:100%;height:100%}
+.ny-music.lyrics.music .ctr .rew{left:4px;top:8px;width:26px;height:16px}
+.ny-music.lyrics.music .ctr .ff{left:82px;top:8px;width:26px;height:16px}
+.ny-music.lyrics.music .ctr .pause{left:46px;top:3px;width:19px;height:25.5px}
+.ny-music.lyrics.spotify .ctr .prev{left:6px;top:7px;width:16px;height:16px}
+.ny-music.lyrics.spotify .ctr .next{left:90px;top:7px;width:16px;height:16px}
+.ny-music.lyrics.spotify .ctr .play{left:38px;top:-3px;width:36px;height:36px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.ny-music.lyrics.spotify .ctr .play svg{width:13px;height:13px;display:block;filter:none}
+.ny-music.lyrics .side{position:absolute;right:24px;top:170px;display:flex;gap:14px;align-items:center}
+.ny-music.lyrics .side .lyr{width:22px;height:22px;display:block;filter:var(--halo)}
+.ny-music.lyrics .side .lyr svg{display:block;width:22px;height:22px}
+/* progress along the bottom, under both */
+.ny-music.lyrics.music .scrub{position:absolute;left:62px;right:62px;top:218.5px;height:6.3px;border-radius:4px;background:var(--track);overflow:hidden}
+.ny-music.lyrics.music .scrub i{position:absolute;left:0;top:0;bottom:0;background:var(--track-fill);border-radius:4px}
+.ny-music.lyrics.music .time{position:absolute;top:214.5px;font-size:13px;line-height:14px;color:var(--text-3);font-variant-numeric:tabular-nums;font-weight:500;filter:var(--halo)}
+.ny-music.lyrics.music .time.l{left:24px} .ny-music.lyrics.music .time.r{right:24px}
+.ny-music.lyrics.spotify .bar{position:absolute;left:24px;right:24px;top:214px;height:4px;border-radius:2px;background:rgba(255,255,255,.30)}
+.ny-music.lyrics.spotify .bar i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:2px}
+.ny-music.lyrics.spotify .time{position:absolute;top:223px;font-size:11px;line-height:13px;font-weight:500;color:var(--text-2);font-variant-numeric:tabular-nums;filter:var(--halo)}
+.ny-music.lyrics.spotify .time.l{left:24px} .ny-music.lyrics.spotify .time.r{right:24px}
+
+/* The song's bar is draggable (owner, 2026-11-13; MusicParts.tsx Scrub): a taller invisible band takes the finger, the
+   bar no longer clips (its fill keeps its own radius), and the knob shows on hover and while dragging. */
+.seekable{overflow:visible !important}
+.seekable::before{content:"";position:absolute;left:-6px;right:-6px;top:-11px;bottom:-11px}
+.seekable .knob{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.45);opacity:0;transform:scale(.4);transition:opacity .15s ease,transform .15s ease;pointer-events:none}
+.seekable:hover .knob,.seekable.dragging .knob{opacity:1;transform:scale(1)}
+@media (prefers-reduced-motion:reduce){.seekable .knob{transition:none}}
+
+/* Next/previous clicked, the player has not answered (notchy-skip.ts, 2026-11-15): the song visibly changing at once —
+   title and artist dimmed, the record and lyrics faded; the next song's own values come in at full opacity. */
+.ny-music .title,.ny-music .artist,.ny-music .stack,.ny-music .songline,.ny-home .tile.music .title,.ny-home .tile.music .artist{transition:opacity .18s ease}
+.ny-music.changing .title,.ny-music.changing .artist,.ny-music.changing .songline,.changing .tile.music .title,.changing .tile.music .artist,.clip.changing .title,.clip.changing .artist{opacity:.4}
+.ny-music.changing .stack{opacity:.25}
+.ny-music.changing .ny-vinyl,.clip.changing .ny-vinyl{opacity:.6;transition:opacity .18s ease}
+/* Album glass (look B, owner's pick 2026-11-15; MusicScreen.tsx): on the cover-tinted glass the artist and times lift
+   from .72/.66 to .82 white (mock-up .B .artist,.B .prog), so they read over a bright page too. */
+.ny-album .ny-music.vinyl,.ny-album .ny-music.lyrics{--text-2:rgba(255,255,255,.82);--text-3:rgba(255,255,255,.8)}
+/* 2026-11-16 (owner's photo: the current lyric "All this running around" showed a blue selection highlight): nothing
+   on the music card is selectable — a click-drag over the lyrics selects nothing. */
+.ny-music,.ny-music *{-webkit-user-select:none;user-select:none}

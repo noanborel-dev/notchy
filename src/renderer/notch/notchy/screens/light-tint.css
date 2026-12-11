@@ -1,0 +1,59 @@
+/* The light glass views (Settings → Notch → Glass: Light, Clearest; shared/notchy-glass-tint.ts tintIsLight). Owner,
+   2026-11-13, on try-all 78c5a906 over a light desk: "it's hard to read some of the things… like the blue calendar and
+   stuff like that". With little or no dark wash the desk shows through, so white .06–.12 tiles turned into pale grey slabs
+   and grey or blue type vanished into them. Here, and only here (the dark looks are unchanged):
+   - every Notchy screen's type gets a soft dark shadow (light-clear also has the stage's own);
+   - Home's tiles, chips and the Edit ear get one smoked backing (see --tile below), and its grey, blue and red labels
+     go white. */
+[data-ny-tint=light]{text-shadow:0 1px 2px rgba(0,0,0,.45),0 0 10px rgba(0,0,0,.28)}
+/* 2026-11-14, later (owner: "ours looks a lot better" than Apple's clear tiles; the tiles read "much darker"): each tile is
+   FROSTED — black .30 / .28 (was .44 / .38) with its own backdrop blur, so shapes behind show softly — and keeps a lit
+   inset rim (never a `border`, DESIGN.md) and a soft shadow. The panel round them is unchanged. Labels measured with e2e
+   notchy-home-see (each ≥ 3:1 against its 6 pt ring over his wallpaper, a white page and a dark window). */
+[data-ny-tint=light] .ny-home{text-shadow:0 0 2px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.5)}
+[data-ny-tint=light] .ny-home{--halo:drop-shadow(0 0 2px rgba(0,0,0,.7)) drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+[data-ny-tint=light] .ny-home .tile{-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  background:var(--yg-grain) repeat 0 0/140px 140px,var(--yg-veil),var(--tile);box-shadow:var(--yg-tile-rim)}
+/* 2026-11-14, evening: the painted frost (home.css, glass.css --yg-frost) — the blur above only blurs the page itself. */
+[data-ny-tint=light] .ny-home:not(.edit) .tile:hover{background:var(--yg-grain) repeat 0 0/140px 140px,var(--yg-veil-hover),var(--tile);box-shadow:var(--yg-tile-rim-pop)}
+[data-ny-tint=light] .ny-home .tile.toggles .tg.on{box-shadow:0 2px 8px rgba(0,0,0,.25)}
+
+/* One tile colour for every tile, chip and the Edit pill (owner, 2026-11-13: "make sure the tiles are about the same colour,
+   but let me switch between more frosted and less frosted… Slightly lighter, the tiles"): black .34 on More frosted
+   ('light'), .28 on Less frosted ('light-clear', which also has the stage's own type shadow). Was .42 on both.
+   2026-11-14 (owner, Home in the pill: "the tiles have to be a bit darker"): .44 and .38. */
+[data-ny-tint=light] .ny-home,[data-ny-tint=light] .ny-home.glass{--tile:rgba(0,0,0,.24);--text-2:rgba(255,255,255,.94);--text-3:rgba(255,255,255,.88);--blue-text:#fff}
+[data-ny-frost=less] .ny-home,[data-ny-frost=less] .ny-home.glass{--tile:rgba(0,0,0,.22)}
+[data-ny-tint=light] .ny-home .ear.r.btn{top:4px;height:26px;line-height:26px;padding:0 12px;margin-right:-6px;border-radius:13px;background:var(--tile);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.16);color:#fff}
+[data-ny-tint=light] .ny-home .tile.date .day{color:#fff}
+[data-ny-tint=light] .ny-home .tile.date .ev.ask{border-left-color:rgba(255,255,255,.8)}
+[data-ny-tint=light] .ny-home .tile.toggles .tg{background:rgba(0,0,0,.3);box-shadow:inset 1px 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(255,255,255,.14)}
+[data-ny-tint=light] .ny-home .tile.starts .st{background:rgba(255,255,255,.14)}
+[data-ny-tint=light] .ny-home .tile.todo .hd .add{background:rgba(255,255,255,.3)}
+[data-ny-tint=light] .ny-home .tile.todo .row .c{border-color:rgba(255,255,255,.9)}
+[data-ny-tint=light] .ny-home .tile.todo .row.done .x{color:rgba(255,255,255,.72)}
+[data-ny-tint=light] .ny-home .tile.todo .row .rmv{color:rgba(255,255,255,.85)}
+[data-ny-tint=light] .ny-home .tile.todo .row input::placeholder{color:rgba(255,255,255,.75)}
+[data-ny-tint=light] .ny-home .tray .chip,[data-ny-tint=light] .ny-home .tray .seg{background:var(--tile)}
+[data-ny-tint=light] .ny-home .tray .chip:hover{background:rgba(255,255,255,.14)}
+[data-ny-tint=light] .ny-home .dots i{background:rgba(255,255,255,.7);box-shadow:0 0 0 .5px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.3)}
+
+/* Timer and Focus (the set cards and the running card) on the light views (owner, 2026-11-13, over a bright rocky desk:
+   "pomodoro look hard to read, we need to have some background blur like darker behind the timer and stuff so you can
+   see it"): a smoked panel under the switch, the ruler, the picks, Start and the readout — Home's tile backing, as one
+   panel inside the island (black .56: the ruler's dim ticks need more than Home's .42), so the ticks, numbers and the tint read on any desk. The grey type goes nearly white. */
+/* 2026-11-14 (owner: "just make the whole thing the darker color rather than have a lighter outside color"): the smoke
+   runs edge to edge under the card, no lighter glass band round an inner panel; still see-through. */
+[data-ny-tint=light] .ny-tv2::before{content:"";position:absolute;inset:0;border-radius:0 0 var(--lg-radius,40px) var(--lg-radius,40px);background:rgba(0,0,0,.56);pointer-events:none}
+/* Apple's indigo #5E5CE6 is too dark to read as type on the panel (e2e shot: "Start Pomodoro", "25:00" faint): the
+   type takes a lifted indigo; the ruler's ticks (drawn on canvas) keep the real one. */
+[data-ny-tint=light] .ny-tv2.focus{--tint:#A3A1FF;--rgb:163,161,255}
+[data-ny-tint=light] .ny-tv2 .mid .end,[data-ny-tint=light] .ny-tv2 .mid .lbl{color:rgba(255,255,255,.88)}
+[data-ny-tint=light] .ny-tv2 .seg button{color:rgba(255,255,255,.82)}
+[data-ny-tint=light] .ny-tv2 .start{background:rgba(var(--rgb),.32)}
+/* The darker fallback, only where the measure fails: the to-do lines are Home's thinnest type and on the lighter frost fell
+   to 2.75:1 over a white page (a tighter halo only reached 2.85; e2e notchy-home-see, 2026-11-14), so that one tile keeps
+   black .40 under the same blur and rim. */
+[data-ny-tint=light] .ny-home .tile.todo{background-color:rgba(0,0,0,.52)}   /* .46 under the painted frost's veil (2026-11-14 evening; .40 measured 2.99:1 over white) */
+/* 2026-11-14, night: the frostier tile veil (glass.css --yg-veil) needs a tighter halo on its words over a white page. */
+[data-ny-tint=light] .ny-home .tile{text-shadow:0 0 3px rgba(0,0,0,.75),0 1px 1px rgba(0,0,0,.6)}   /* 2026-11-15: to-do .46 → .52 for the tighter halo (2.80:1 over white) */   /* 2026-11-15: tight (owner: "weird black blur") */

@@ -1,0 +1,38 @@
+/* The timer's own states beside the shared timer-v2 cards (timerparts.css): the compact ring + countdown, ported
+   verbatim from docs/design/notchy/mockups/timer.html (v3, passed 2026-11-11), and the done card (the `timer` symbol,
+   "Done" / the label, Repeat / Stop — the Mac island's pill pair), both kept as passed. The set card and the running
+   pill are timer-v2's (TimerParts.tsx), 2026-11-13. */
+.ny-timer{--orange:#FF9F0A;position:absolute;inset:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+.ny-timer button{all:unset;cursor:default}
+
+/* digits that count: each character in its own cell so only the one that changes moves */
+.ny-timer .num{display:inline-flex;white-space:nowrap}
+.ny-timer .num .d{position:relative;display:inline-block;overflow:hidden;text-align:center}
+.ny-timer .num .d span{display:inline-block}
+.ny-timer .num .d .out{position:absolute;left:0;top:0;width:100%}
+
+/* ===== compact: ring left, countdown right (one glyph per ear, same colour family) ===== */
+.ny-timer.cmp .ring{position:absolute;left:11px;top:6px;width:20px;height:20px}
+.ny-timer.cmp .count{position:absolute;right:11px;top:0;line-height:32px;font-size:13px;font-weight:600;color:var(--orange);font-variant-numeric:tabular-nums;letter-spacing:.1px}
+.ny-timer.cmp .count .d{width:8px}
+.ny-timer.cmp .count .d.colon{width:4px}
+
+/* ===== done: the `timer` symbol, "Done" / "Timer", Repeat / Stop (the Mac island's pill pair) ===== */
+.ny-timer.dn .sym{position:absolute;left:32px;top:42px;width:38px;height:38px}
+.ny-timer.dn .sym svg{display:block;width:100%;height:100%}
+.ny-timer.dn .title{position:absolute;left:84px;top:40px;font-size:17px;line-height:22px;font-weight:600;color:#fff}
+.ny-timer.dn .sub{position:absolute;left:84px;top:62px;font-size:17px;line-height:22px;font-weight:400;color:#838383}
+.ny-timer.dn .pill{position:absolute;top:104px;width:138px;height:45px;border-radius:22.5px;font-size:17px;line-height:45px;font-weight:500;text-align:center;cursor:default}
+.ny-timer.dn .repeat{left:32px;background:#4D4D4D;color:#fff}
+.ny-timer.dn .stop{left:181px;background:rgba(255,159,10,.2);color:var(--orange)}
+
+/* ===== on macOS's glass (the frost, MusicGlass.tsx; glass3-timer.jpg): the same card, its type with halos and the
+   grey fills a glass grey ===== */
+.ny-timer.glass{--lg-text-2:rgba(255,255,255,.72);--lg-halo:drop-shadow(0 0 6px rgba(0,0,0,.28)) drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.ny-timer.glass .dn .title,.ny-timer.glass .dn .sub{filter:var(--lg-halo)}
+.ny-timer.glass .dn .sub{color:var(--lg-text-2)}
+.ny-timer.glass .dn .repeat{background:rgba(255,255,255,.22)}
+.ny-timer.glass .dn .stop{background:rgba(255,159,10,.26)}
+
+/* Tailwind's `ring` utility (a blue box-shadow) shares the class name: never on a Notchy ring (2026-11-13). */
+[data-notchy-screen] .ring{box-shadow:none}

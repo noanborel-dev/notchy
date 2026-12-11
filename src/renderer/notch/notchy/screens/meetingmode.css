@@ -1,0 +1,16 @@
+/* Ported verbatim from docs/design/notchy/mockups/meetingmode.html (v5, passed), scoped under .ny-meetingmode: the
+   310 compact (the macOS 27 Focus pill crossed with the iPhone call compact) and the one-line 350 × 84 cards (the HIG's
+   minimum expanded height, so radius 40 is a full capsule bottom). The end card is missed.css (.ny-missed). */
+.ny-meetingmode{--green:#30D158;--focus:#5E5CE6;--red:#FF453A;--t1:#f2f2f2;--t2:#8e8e8e;position:absolute;inset:0;color:var(--t1);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+.ny-meetingmode button{all:unset;cursor:default}
+
+/* ===== compact: one glyph leading, one value trailing ===== */
+.ny-meetingmode.cmp .lead{position:absolute;left:12px;top:8px;width:22px;height:16px}
+.ny-meetingmode.cmp .lead svg{display:block;width:22px;height:16px}
+/* the moon is the agents' 15 px line moon, white .7, and the held count Geist white .7 (missed.html ?state=compact, C2 v3) */
+.ny-meetingmode.cmp .moon{position:absolute;right:12px;top:8.5px;width:15px;height:15px}
+.ny-meetingmode.cmp .moon.withnum{right:30px}
+.ny-meetingmode.cmp .moon svg{display:block;width:15px;height:15px}
+.ny-meetingmode.cmp .num{position:absolute;right:12px;top:0;height:32px;line-height:32px;color:rgba(255,255,255,.7);font-family:"Geist",-apple-system,system-ui,sans-serif;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}
+
+/* the broken line is one hit: the whole line opens it */

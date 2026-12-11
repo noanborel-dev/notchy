@@ -1,0 +1,43 @@
+/* Ported verbatim from docs/design/notchy/mockups/charging.html (v4, passed 2026-11-11), scoped under .ny-charging.
+   The greens are Apple's island charging art (iphone14pro page, sampled); the reds macOS 27's "Low Battery" asset. */
+.ny-charging{
+  --green:#44F96C;
+  --batt-l:#60FAB2;--batt-r:#61FE3F;--batt-empty:#326F2A;--batt-nub:#223F21;
+  --red-text:#FF5C56;--batt-red:#FF5C56;--batt-red-empty:#812E2A;--batt-red-nub:#812D2E;
+  position:absolute;inset:0;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",sans-serif;
+  -webkit-font-smoothing:antialiased;color:#fff;cursor:default;user-select:none;}
+
+/* layers ride at their final size, centred, so the blob grows around them */
+.ny-charging .layer{position:absolute;top:0;left:50%;}
+.ny-charging .drop{width:185px;height:136px;margin-left:-92.5px;opacity:1;
+  transform-origin:92.5px 84px;will-change:transform,filter,opacity;}
+.ny-charging .drop svg{display:block;overflow:visible;}
+.ny-charging .drop .track{fill:none;stroke:var(--green);stroke-width:8;opacity:.28;}
+.ny-charging .drop .disc{fill:var(--green);opacity:.28;}
+.ny-charging .drop .hole{fill:#000;}
+.ny-charging .drop .arc{fill:none;stroke:var(--green);stroke-width:8;stroke-linecap:round;}
+.ny-charging .drop .glow{fill:none;stroke:var(--green);stroke-width:16;stroke-linecap:round;opacity:0;filter:url(#ny-chg-glow-blur);}
+.ny-charging .drop .halo{fill:var(--green);opacity:.25;filter:url(#ny-chg-halo-blur);}
+.ny-charging .drop .bolt{fill:var(--green);stroke:var(--green);stroke-width:1.6;stroke-linejoin:round;}
+.ny-charging .drop .boltglow{fill:var(--green);opacity:.4;filter:url(#ny-chg-halo-blur);}
+
+.ny-charging .pill{width:376px;height:32px;margin-left:-188px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 9px 0 11px;box-sizing:border-box;}
+.ny-charging .pill .lead{font-size:14px;line-height:32px;font-weight:600;letter-spacing:-0.08px;color:#fff;white-space:nowrap;}
+.ny-charging .pill .trail{display:flex;align-items:center;gap:5px;position:relative;}
+.ny-charging .pill .pct{font-size:14px;line-height:32px;font-weight:600;letter-spacing:-0.08px;color:var(--green);
+  font-variant-numeric:tabular-nums;}
+.ny-charging .pill .battwrap{position:relative;display:block;}
+.ny-charging .pill .batt{display:block;position:relative;}
+.ny-charging .batt .case{fill:var(--batt-empty);}
+.ny-charging .batt .nub{fill:var(--batt-nub);}
+/* the bloom on the battery, the only glow in the pill */
+.ny-charging .bloom{position:absolute;width:64px;height:40px;border-radius:50%;left:50%;top:50%;margin:-20px 0 0 -32px;
+  background:radial-gradient(ellipse at center, rgba(68,249,108,.45) 0, rgba(68,249,108,.2) 40%, rgba(68,249,108,0) 72%);
+  opacity:0;pointer-events:none;}
+
+.ny-charging.low .pill .pct{color:var(--red-text);}
+.ny-charging.low .batt .case{fill:var(--batt-red-empty);}
+.ny-charging.low .batt .nub{fill:var(--batt-red-nub);}

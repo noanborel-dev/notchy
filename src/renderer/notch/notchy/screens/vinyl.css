@@ -1,0 +1,28 @@
+/* The vinyl record and its tonearm, ported from the design board's home-v2/vinyl.js (the owner's approved player look,
+   2026-11-13), scoped under .ny-vinyl. The box is --d square; the arm overhangs its top-right. The disc's drop shadows,
+   the static sheen over the grooves (the light does not turn with the record), and the arm's spring and shadow are the
+   board's values verbatim. --spring is the board's soft spring (springLinear 0.45 / 0.88 over 0.8 s, Vinyl.tsx). */
+.ny-vinyl{position:absolute;width:var(--d);height:var(--d)}
+.ny-vinyl .disc{position:absolute;inset:0;border-radius:50%;will-change:transform;
+  filter:drop-shadow(0 3px 5px rgba(0,0,0,.45)) drop-shadow(0 10px 18px rgba(0,0,0,.30))}
+.ny-vinyl .disc>svg{display:block;width:100%;height:100%;overflow:visible}
+/* the label: the cover clipped round at 42 % of the diameter (r 20.2 of 50 → 40.4 %), inside the paper rim the svg draws */
+.ny-vinyl .label{position:absolute;left:29.8%;top:29.8%;width:40.4%;height:40.4%;border-radius:50%;overflow:hidden;background:#2a2f55}
+.ny-vinyl .label svg,.ny-vinyl .label img{display:block;width:100%;height:100%;object-fit:cover}
+.ny-vinyl .hole{position:absolute;left:48.1%;top:48.1%;width:3.8%;height:3.8%;border-radius:50%;background:#0b0b0c}
+.ny-vinyl .hole::after{content:"";position:absolute;left:21%;top:21%;width:58%;height:58%;border-radius:50%;background:#3a3a3e}
+.ny-vinyl .sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,0) 0deg, rgba(255,255,255,.10) 28deg, rgba(255,255,255,0) 58deg,
+    rgba(255,255,255,0) 150deg, rgba(255,255,255,.14) 205deg, rgba(255,255,255,.03) 235deg, rgba(255,255,255,0) 262deg,
+    rgba(255,255,255,0) 318deg, rgba(255,255,255,.06) 340deg, rgba(255,255,255,0) 360deg);
+  -webkit-mask:radial-gradient(circle, transparent 0 21%, #000 22.5% 49.5%, transparent 50%);mask:radial-gradient(circle, transparent 0 21%, #000 22.5% 49.5%, transparent 50%)}
+.ny-vinyl .sheen::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 36% 30%, rgba(255,255,255,.07), rgba(255,255,255,0) 55%)}
+.ny-vinyl .arm{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+/* the arm turns about its pivot at (112, −8) of the 100-box: on the rest beside the platter 3.9°, the outer groove 16.5°, the inner 37.9° */
+.ny-vinyl .arm .swing{transform-box:view-box;transform-origin:112px -8px;transform:rotate(var(--arm, 3.9deg));
+  transition:transform 1s var(--spring), filter .6s ease;
+  filter:drop-shadow(4px 8px 4px rgba(0,0,0,.42))}
+.ny-vinyl.playing .arm .swing{filter:drop-shadow(1px 2px 1.5px rgba(0,0,0,.50))}
+/* the final frame, and reduced motion: the arm is placed, never swung */
+.ny-vinyl.still .arm .swing,.ny-vinyl.reduce .arm .swing{transition:none}

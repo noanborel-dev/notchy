@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Electron's V8 needs JIT under the hardened runtime. -->
+  <key>com.apple.security.cs.allow-jit</key><true/>
+  <!-- The music controls (Spotify, Music) and AirDrop's mode. -->
+  <key>com.apple.security.automation.apple-events</key><true/>
+  <!-- The next meeting in the notch (NotchyKit's EventKit line); read on the Mac only. -->
+  <key>com.apple.security.personal-information.calendars</key><true/>
+</dict>
+</plist>

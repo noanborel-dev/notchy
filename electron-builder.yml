@@ -1,0 +1,67 @@
+# Notchy's packaging. `npm run package` = an unsigned local build (no credentials needed);
+# `npm run release` = signed, notarized, stapled (scripts/release.sh); `npm run release:publish` uploads the DMG to
+# this repo's GitHub Releases (scripts/publish.sh). There is no auto-updater: a new version is a new download.
+appId: io.github.noanborel.notchy
+productName: Notchy
+copyright: Copyright © 2026 Noan Borel
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - out/**/*
+  - package.json
+
+extraResources:
+  # The notch's never-activate add-on, loaded by src/main/notch-window.ts.
+  - from: native/notch-window/build/Release/notch_window.node
+    to: native/notch_window.node
+  # The universal key helper (src/main/key-server-path.ts).
+  - from: native/key-server/build/MacKeyServer
+    to: native/MacKeyServer
+  # The toolkit helper and mediaremote-adapter (BSD-3) for now playing (src/main/notchy/paths.ts).
+  - from: native/notchy-kit/build/NotchyKit
+    to: native/NotchyKit
+  - from: native/notchy-kit/build/mediaremote
+    to: native/mediaremote
+  # Attribution ships inside the app: the AirPods renders are CC BY 4.0 and the adapter BSD 3-Clause.
+  - from: THIRD_PARTY_LICENSES.md
+    to: THIRD_PARTY_LICENSES.md
+
+# Spawned or dlopen()ed at runtime, so they need real paths outside the asar.
+asarUnpack:
+  - node_modules/node-global-key-listener/**/*
+
+mac:
+  category: public.app-category.productivity
+  icon: build/icon.icns
+  # Apple chip only: every Mac with a notch has one. notch_window.node is built --arch=arm64.
+  target:
+    - target: dmg
+      arch: [arm64]
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  # Every bundled native binary is signed on its own (codesign --deep is deprecated). Paths start at the .app root;
+  # a path listed here and missing on disk fails the build.
+  binaries:
+    - Contents/Resources/native/notch_window.node
+    - Contents/Resources/native/MacKeyServer
+    - Contents/Resources/native/NotchyKit
+    - Contents/Resources/native/mediaremote/MediaRemoteAdapter.framework
+    - Contents/Resources/native/mediaremote/MediaRemoteAdapterTestClient
+  # Off on purpose: scripts/release.sh notarizes and staples with notarytool after signing, so `npm run package`
+  # needs no Apple credentials.
+  notarize: false
+  extendInfo:
+    LSUIElement: true
+    NSAppleEventsUsageDescription: Notchy uses this to control your music and AirDrop.
+    NSCalendarsFullAccessUsageDescription: Notchy shows your next meeting in the notch. Your calendar stays on this Mac.
+    NSCalendarsUsageDescription: Notchy shows your next meeting in the notch. Your calendar stays on this Mac.
+
+dmg:
+  title: ${productName} ${version}
+  # Versionless, so a download link never breaks: .../releases/latest/download/Notchy-arm64.dmg
+  artifactName: ${productName}-${arch}.${ext}

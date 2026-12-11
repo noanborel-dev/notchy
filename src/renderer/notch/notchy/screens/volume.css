@@ -1,0 +1,28 @@
+/* Ported verbatim from docs/design/notchy/mockups/volume.html (v5, passed 2026-11-11), scoped under .ny-volume.
+   The island itself (425×32, bottom radius 16, opaque black, no shadow) is Island.tsx; this is what sits in it:
+   the output device on the leading wing, 16 capsule bars on the trailing one. Every measurement is the mockup's.
+   The mockup's #island .content / .barsWrap are the two layers below (the bars live OUTSIDE the blurred content so
+   the pour happens in full view — header I). Their opacity and blur are written by VolumeScreen's loop, as the
+   mockup's frame() writes them; still/reduce set them to the final frame. */
+.ny-volume{position:absolute;inset:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+.ny-volume .content{position:absolute;top:0;left:0;width:425px;height:32px;opacity:0;filter:blur(8px)}
+.ny-volume .barsWrap{position:absolute;top:0;left:0;width:425px;height:32px;opacity:0}
+
+/* leading wing: the output device */
+.ny-volume .dev{position:absolute;left:0;top:0;width:120px;height:32px}
+.ny-volume .dev img,.ny-volume .dev svg{position:absolute;top:50%;transform:translateY(-50%);display:block;opacity:0;transition:opacity .15s}
+.ny-volume .dev .show{opacity:1}
+.ny-volume .dev .spk0{left:16px;height:14.3px}   /* speaker.fill: same cone as the wave variants (108 vs 121 px tall exports) */
+.ny-volume .dev .spk1,.ny-volume .dev .spk2,.ny-volume .dev .spk3{left:16px;height:16px}
+.ny-volume .dev .mute{left:16px;height:16px}
+.ny-volume .dev .pods{left:16px;height:17px}
+.ny-volume .dev .sun{left:16px;width:16px;height:16px}
+
+/* trailing wing: 16 capsule bars */
+.ny-volume .bars{position:absolute;right:16px;top:0;width:101px;height:32px}
+.ny-volume .bars i{position:absolute;top:16px;width:3.5px;height:5px;margin-top:-2.5px;border-radius:1.75px;background:#fff;opacity:.22}
+.ny-volume .bars i.on{opacity:1}
+.ny-volume .bars i.dim{opacity:1;background:rgba(255,69,58,.45)}
+
+/* Reduce animation: a still meter; a slot lighting or going out is a fade, nothing springs (brief: fades only). */
+.ny-volume.reduce .bars i{transition:opacity .15s}

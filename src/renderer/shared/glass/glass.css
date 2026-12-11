@@ -1,0 +1,289 @@
+/* ============================================================================
+   Notchy's liquid glass, FROSTED — the page's half (owner's pick, 2026-11-12: "it's a bit more readable in my opinion").
+
+   ONE module for every glass surface in the app: the open agents list today (C2 · Lifted), the Notchy screens once they
+   merge. The numbers are the board's, docs/design/notchy/GLASS-ENGINEERING.md (round 4, on worktree-notch-toolkit until
+   it merges); the C2 parts (the slab, the recessed rows, the foot pill) are .claude/notch-looks/glass-2/gen.mjs,
+   'c2-lifted-slab', the owner's pick over A2 and B2 ("C2 lifted looks the cleanest by far").
+
+   The BLUR is not here. The native view behind the window does it (native/notch-window, NSGlassEffectView Clear on
+   macOS 26, the Popover material before) — a backdrop-filter on the page only sees the page's own pixels, and a clone of
+   the desk needs Screen Recording. So the page paints the frost's TONE over a transparent body, bottom to top:
+
+     .yg-wash   the cool navy wash at 34 %, with the lit inner band under the rim and the shade along the bottom
+     .yg-dim    black at .56, FIXED: what a plain white window under the notch needs for 3:1; on a dark desk it only
+                deepens the frost (the board's adaptive ramp needs to read what is behind the window — not asked for)
+     .yg-rim    a 1 px specular line whose brightness turns with the angle, and the lit lower lip. Under the fade, so it
+                is absent in the black zone.
+     .yg-fade   the notch's black: solid through the hardware band and 14 px more, then Canopy's measured nine-stop
+                transmission over the next 150 px; plus the notch's solid core and a gaussian halo so the housing has
+                no outline inside the black.
+
+   Labels carry the glyph halo (--yg-halo): the 6 px ring around a label is what the 3:1 rule measures, and the halo
+   darkens exactly that ring. Not matched from the board: the 1 px hairline UNDER the island — the island's edge is a
+   clip-path on the body, so nothing outside it can be painted.
+   ============================================================================ */
+
+:root {
+  /* NOTCHY'S OWN GLASS (2026-11-13, the owner live on his Mac, after a lighter "Clear" frost with a moving light: "The
+     UI is completely off… I just want the liquid glass look that I had showed you" — his Notchy Home screenshot: dark,
+     calm, smooth, a soft light rim, the black fading in from the top, nothing moving). These are the numbers Notchy's
+     Home card runs live (notchy/screens/MusicGlass.tsx HOME_WASH / HOME_DIM, glass-frost.css; the Free Notch Toolkit's
+     reviewed recipe, 3 rounds on his wallpaper and over a white window): the plum-navy wash at 50 % and a fixed dim of
+     .26 — a white window still passes ≈ 37 % and every label clears 3:1. What made the first live build darker than
+     Notchy was never these numbers: it was the island's silhouette shadow falling on the frost (NotchIndicator.tsx,
+     off with the glass on) and the blue slab's 60 px shadow (gone with the slab). */
+  --yg-wash: rgba(12, 8, 22, .50);
+  --yg-glow: rgba(255, 255, 255, .08);     /* the lit inner band under the rim (toolkit v2: narrow, so the margin beside a row is honest glass) */
+  --yg-glow-w: 12px;
+  --yg-shade: rgba(0, 0, 0, .16);          /* darker toward the bottom edge: the frosted-slab look (Notchy's .16 over 22 px) */
+  --yg-shade-w: 22px;
+  /* The fixed dim (the page cannot read what is behind the window; the adaptive ramp needs Screen Recording). The
+     board's .56 was the white-window worst case alone; the owner, beside Notchy (2026-11-12): "now it's way darker than
+     what we have in Notchy"; Notchy's own .26 since (above). */
+  --yg-dim: .26;
+  --yg-rim-w: 1px;
+  --yg-rim-hi: rgba(225, 240, 255, .62);   /* lit edges: top-left, lower-right; Notchy's live rim (glass-frost.css: .62 / .34 / .16) */
+  --yg-rim-mid: rgba(225, 240, 255, .34);
+  --yg-rim-lo: rgba(225, 240, 255, .16);
+  --yg-lip: rgba(255, 255, 255, .06);      /* the lower lip, 6 px, screen blend so it cannot clip to white */
+  --yg-lip-w: 6px;
+  /* The notch's black fading in from the top — Notchy's live Home (glass-frost.css, the owner's screenshot 2026-11-13:
+     "the black fading in from the top"): solid 14 px, then the measured nine stops. Notchy writes them as percentages
+     of its 274 pt Home card; here they are those same heights in PIXELS, so a tall list fades the same way at the top
+     and is honest glass below 216 px (as a percentage, a 420 pt list would sit in black to its middle). The housing is
+     Notchy's core too: 12 px bigger than the hardware each side, a 22 px gaussian halo. NotchIndicator sets
+     --yg-notch-h/-w. (Between 2026-11-12 and today: Notchy's v3 trimmed fade — black only to the housing's foot.) */
+  --yg-fade-solid: 14px;
+  --yg-notch-w: 185px;
+  --yg-notch-h: 32px;
+  --yg-notch-core: 12px;
+  --yg-notch-halo: 22px;
+  --yg-radius: 30px;
+  /* text on glass */
+  --yg-text: #fff;
+  --yg-text-2: rgba(255, 255, 255, .72);
+  --yg-text-3: rgba(255, 255, 255, .92);   /* small secondary text on a LIFTED row: anything dimmer fails 3:1 over a white window once the row is lifted (toolkit review) */
+  --yg-halo: drop-shadow(0 1px 1px rgba(0, 0, 0, .4));   /* 2026-11-15: tight, was a 6 px ring (owner: "weird black blur") */   /* Notchy's */
+  /* C2 · Lifted: the parts on the glass. Rows are GLASS PIECES either side of the frost (the toolkit's reviewed recipe;
+     owner on the first build: "they don't actually pop out enough… it should actually feel like it's popping out
+     towards me like a 3D thing"): what needs you is LIFTED — a half-opaque pale slab (not a white tint: a +15 % tint
+     over dark rock sat below the margin over the bright cliff), a 1 px top highlight, a real drop shadow — ≥ 20 levels
+     above the glass beside it; the rest is RECESSED — a groove, black .48 with an inset shadow, ≥ 20 levels below. */
+  --yg-well: rgba(0, 0, 0, .48);           /* a recessed pill: a working or done row, the foot */
+  --yg-well-shadow: inset 0 3px 8px rgba(0, 0, 0, .60), inset 0 -1px 0 rgba(255, 255, 255, .07);
+  --yg-well-on: rgba(255, 255, 255, .14);  /* a pressed chip */
+  --yg-lift: linear-gradient(180deg, rgba(160, 162, 175, .55), rgba(150, 152, 165, .52) 55%, rgba(140, 142, 155, .50));
+  --yg-lift-hi: rgba(255, 255, 255, .40);  /* the specular top highlight */
+  --yg-lift-shadow: inset 0 1px 0 var(--yg-lift-hi), inset 0 -1px 0 rgba(0, 0, 0, .18), 0 8px 20px rgba(0, 0, 0, .50), 0 1px 2px rgba(0, 0, 0, .30);
+  /* The hover pop, a lifted piece only (recessed rows stay flat): it comes towards the viewer — a short rise, the
+     shadow deepens and spreads, the top highlight brightens — in 180 ms, back in 220 ms. Physical, not a colour
+     change. Reduced motion: the light and the shadow still answer; nothing moves.
+     2026-11-13 (owner, live: "it's cut off on the side… When you hover over it, it gets cut off"): the island clips
+     to its outline, and the slab's +3 % (≈ +15 px on 500) crossed it. The pop is now a 2 px rise and +1 % (≈ 2.5 px a
+     side): the shadow does the 3D, not the size. With the slab 14 px in from the island's edge (AgentCards.tsx) it
+     keeps ≈ 12 px of glass beside it on hover. */
+  --yg-pop: translateY(-2px) scale(1.01);
+  --yg-pop-in: 180ms cubic-bezier(.2, .8, .2, 1);
+  --yg-pop-out: 220ms cubic-bezier(.3, .6, .3, 1);
+  --yg-lift-shadow-pop: inset 0 1px 0 rgba(255, 255, 255, .62), inset 0 -1px 0 rgba(0, 0, 0, .18), 0 18px 36px rgba(0, 0, 0, .58), 0 3px 6px rgba(0, 0, 0, .32);
+  /* The slab is C3 · FROSTED LIFT (the owner's pick, 2026-11-13, from three quiet-glass renders — icy tint / lit
+     edge / bright frost — after "I'd also probably go with the quiet glass… give it a slightly cooler look, or make it
+     feel different from the rest"; the brand-blue slab before it: "the colors are just a bit cringy… I'd never see
+     Apple [do this]"): a bright, cool white frost standing clearly above the rows — no rim, a strong specular top, a
+     deep shadow. Its shadow is lighter than the blue slab's 60 px .65 + 90 px blue glow, which stacked on the frost
+     (measured, scratchpad c2-looks/raw: the margins read at 12–25 % of the desk). "Needs you" on it stays RED. */
+  /* Under the white frost a slate base at .42: the page cannot read the desk, and over a white window the frost
+     alone went near-white under its white words (the first white-window render, 2026-11-13). Over his dark cliff the
+     base changes little; over white the headline keeps ≈ 2.8:1 plus its halo. */
+  --yg-slab: linear-gradient(165deg, rgba(255, 255, 255, .44), rgba(240, 245, 255, .32) 50%, rgba(228, 236, 255, .27)), rgba(14, 20, 34, .42);
+  --yg-slab-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(0, 20, 60, .22),
+    0 26px 50px rgba(0, 0, 0, .58), 0 8px 16px rgba(0, 0, 0, .38);
+  --yg-slab-shadow-pop: inset 0 1px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(0, 20, 60, .22),
+    0 34px 64px rgba(0, 0, 0, .62), 0 12px 24px rgba(0, 0, 0, .40);
+  /* 2026-11-14, owner: "I don't like how all of them are gray… use [Home's tiles] as the background… each agent would
+     just have that dark background that we're already doing for the tiles." Every row and the top card take Home's
+     light-tint tile fill (light-tint.css --tile, black .44): one dark see-through piece on the glass, no grey slab, no
+     drop shadow. The overrides below win over the C2/C3 values above, which stay for the record. */
+  /* 2026-11-14, later (owner: the tiles read "much darker"; "ours looks a lot better" than Apple's clear ones): every row
+     and the top card take Home's frosted tile — black .30 (was .44) with its own backdrop blur (.yg-lift/.yg-well/.yg-slab
+     below), a lit inset rim and a soft shadow. Hover keeps the tile and lifts it (lighter frost, deeper shadow, 1.5 px). */
+  /* (black .30 tile, its rim and hover: replaced the same evening by the painted frost below) */
+  /* 2026-11-14, evening (owner, live on try-all: "the tiles could be frosted a tiny bit more, especially the agent list…
+     it's not frosted at all, it's just slightly darker"; "when you hover, it removes the whole frostedness"): the tile's
+     own backdrop-filter has nothing to blur — the page is transparent and the desk is under the NATIVE view — so the
+     frost is painted from what the page can draw, bottom to top: a dark base (.36; .34 left a recessed row at 2.99, .24 fell to 2.6:1 and .28 to 2.7 over a white page, e2e c2-row-preview), a milky white veil (.10 → .07), a
+     fine grain (feTurbulence, white, ≤ .10 alpha), then in the shadow an inner soft glow, a lit top rim and a slight
+     inner shade at the bottom. Hover keeps all of it and lifts: a brighter veil, a deeper shadow, a 2 px rise, 160 ms.
+     Labels measured e2e (c2-light-levels, notchy-home-see, notchy-home-light). */
+  --yg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .34 0 0 0 -.06'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* 2026-11-15: this painted FALLBACK (no add-on, the Dark look) keeps .44 — with the halo now tight, a lighter base
+     (.36) measured 2.41–2.79:1 over a white page (e2e c2-light-levels). The owner's live copy runs the native blur. */
+  --yg-tile: rgba(10, 12, 18, .44);
+  --yg-tile-hover: rgba(10, 12, 18, .41);
+  --yg-veil: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .10));
+  --yg-veil-hover: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .13));
+  --yg-frost: var(--yg-grain) repeat 0 0 / 140px 140px, var(--yg-veil), var(--yg-tile);
+  --yg-frost-hover: var(--yg-grain) repeat 0 0 / 140px 140px, var(--yg-veil-hover), var(--yg-tile-hover);
+  --yg-tile-rim: inset 0 1px 0 rgba(255, 255, 255, .30), inset 0 0 0 1px rgba(255, 255, 255, .08), inset 0 0 22px rgba(255, 255, 255, .16),
+    inset 0 -10px 14px -10px rgba(0, 0, 0, .30), 0 6px 18px rgba(0, 0, 0, .16);
+  --yg-tile-rim-pop: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 0 0 1px rgba(255, 255, 255, .11), inset 0 0 24px rgba(255, 255, 255, .20),
+    inset 0 -10px 14px -10px rgba(0, 0, 0, .30), 0 14px 30px rgba(0, 0, 0, .30), 0 3px 6px rgba(0, 0, 0, .18);
+  --yg-pop: translateY(-2px);
+  --yg-pop-in: 160ms ease;
+  --yg-pop-out: 160ms ease;
+  --yg-lift: var(--yg-frost);
+  --yg-lift-shadow: var(--yg-tile-rim);
+  --yg-lift-shadow-pop: var(--yg-tile-rim-pop);
+  --yg-well: var(--yg-frost);
+  --yg-well-shadow: var(--yg-tile-rim);
+  --yg-slab: var(--yg-frost);
+  --yg-slab-shadow: var(--yg-tile-rim);
+  --yg-slab-shadow-pop: var(--yg-tile-rim-pop);
+  --yg-slab-status: #ff5a4e;               /* "Needs you" on the slab: red, so the slab still says it needs him */
+  /* the slab's buttons: the primary WHITE with black words (gen.mjs .b.w); Open is the landing's headline blue
+     (#3a56a8, the quiet-glass accent — the only colour on the card) */
+  --yg-slab-btn: #fff;
+  --yg-slab-btn-ink: #000;
+  --yg-slab-btn-shadow: 0 8px 20px rgba(0, 0, 0, .3), inset 0 -1px 0 rgba(0, 0, 0, .08);
+  --yg-slab-btn-2: #3a56a8;
+  --yg-slab-btn-2-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 0 rgba(0, 0, 0, .25), 0 6px 14px rgba(0, 0, 0, .25);
+  --yg-icon: rgba(255, 255, 255, .98);     /* the top-bar glyphs: .48 read as missing (owner, 2026-11-14: "really hard to see the icons"); .82 still faint over a bright page (2026-11-15: "make the top icons more visible"), now with a dark halo (AgentCards.tsx) */
+}
+
+/* ---- the tones (2026-11-13, shared/notch-glass-view.ts GLASS_TONES; GlassLayers sets --yg-wash / --yg-dim per tone) ----
+   The numbers above are Notchy's FROST, what Dark and Dark blur paint. The default view (Apple's glass as the Mac draws
+   it) paints the LIGHT tone — a faint wash, no dim — after the owner, live: "There's 0 transparency. I much prefer
+   Notchy, but I still want it even lighter… I want liquid glass, make it lighter." With little wash the page cannot
+   lean on a tone for legibility (it cannot read what is behind the window), so on a light tone every word on the
+   surface carries a STRONGER halo than AgentCards' .island-panel one — the 6 px ring around a label is what the 3:1
+   rule measures, and over a white window the ring is all there is. NotchIndicator sets data-glass-tone on the body. */
+[data-glass-tone="light"] .island-panel, [data-glass-tone="clearest"] .island-panel { text-shadow: 0 0 2px rgba(0, 0, 0, .7), 0 1px 1px rgba(0, 0, 0, .6); }   /* 2026-11-15: tight 2 px, was a 12 px glow */
+[data-glass-tone="light"], [data-glass-tone="clearest"] { --yg-halo: drop-shadow(0 1px 1px rgba(0, 0, 0, .55)) drop-shadow(0 0 1px rgba(0, 0, 0, .4)); }
+
+/* ---- the layers, in a container the size of the island's body ---- */
+.yg-glass { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+.yg-glass > * { position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-radius: var(--yg-radius-top, 0) var(--yg-radius-top, 0) var(--yg-radius) var(--yg-radius); }
+.yg-wash {
+  background: var(--yg-wash);
+  box-shadow:
+    inset 0 0 var(--yg-glow-w) var(--yg-glow),
+    inset 0 calc(-1 * var(--yg-shade-w)) var(--yg-shade-w) calc(var(--yg-shade-w) * -.55) var(--yg-shade);
+}
+.yg-dim { background: #000; opacity: var(--yg-dim); transition: opacity 220ms ease-out; }
+/* Before the native view is under the body (moving, or none yet) the dim is opaque: the desk never shows sharp through
+   the transparent window. GlassLayers sets it. */
+.yg-glass[data-glass-ready="false"] .yg-dim { opacity: .97; transition: none; }
+.yg-rim::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: var(--yg-rim-w);
+  background: conic-gradient(from 0deg at 50% 50%,
+    var(--yg-rim-hi) 0deg, var(--yg-rim-mid) 40deg, var(--yg-rim-lo) 75deg, var(--yg-rim-mid) 110deg,
+    var(--yg-rim-hi) 140deg, var(--yg-rim-mid) 175deg, var(--yg-rim-lo) 215deg, var(--yg-rim-lo) 255deg,
+    var(--yg-rim-mid) 290deg, var(--yg-rim-hi) 325deg, var(--yg-rim-hi) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.yg-rim::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; mix-blend-mode: screen;
+  box-shadow: inset 0 calc(-1 * var(--yg-lip-w)) var(--yg-lip-w) -1px var(--yg-lip);
+}
+/* The fade spans the ears too (left/right 0 on the body, not inset by the ear): the shoulders are black. Notchy's nine
+   stops (13 / 19 / 31 / 43 / 55 / 67 / 79 % of its 274 pt Home), in pixels: 36, 52, 85, 118, 151, 184, 216. */
+.yg-fade {
+  overflow: hidden;
+  background: linear-gradient(180deg,
+    #000 0, #000 var(--yg-fade-solid),
+    rgba(0,0,0,.97) 36px, rgba(0,0,0,.92) 52px, rgba(0,0,0,.80) 85px, rgba(0,0,0,.60) 118px,
+    rgba(0,0,0,.35) 151px, rgba(0,0,0,.10) 184px, rgba(0,0,0,0) 216px);
+}
+/* the housing itself: Notchy's solid core (::after) under its gaussian halo (::before) */
+.yg-fade::before, .yg-fade::after {
+  content: ""; position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  width: calc(var(--yg-notch-w) + 2 * var(--yg-notch-core)); height: calc(var(--yg-notch-h) + var(--yg-notch-core));
+  background: #000; border-radius: 0 0 22px 22px;
+}
+.yg-fade::before { width: calc(var(--yg-notch-w) + 2 * var(--yg-notch-core) + 3 * var(--yg-notch-halo)); height: calc(var(--yg-notch-h) + var(--yg-notch-core) + 1.5 * var(--yg-notch-halo)); border-radius: 0 0 44px 44px; filter: blur(var(--yg-notch-halo)); }
+
+/* ---- text on glass ---- */
+.yg-t1 { color: var(--yg-text); filter: var(--yg-halo); }
+.yg-t2 { color: var(--yg-text-2); filter: var(--yg-halo); }
+.yg-t3 { color: var(--yg-text-3); filter: var(--yg-halo); }
+
+/* ---- C2 · Lifted: the parts ----
+   A recessed pill (a working or done row, the foot): a groove in the glass, never a border. */
+.yg-well { background: var(--yg-well); box-shadow: var(--yg-well-shadow); }
+.yg-well[aria-pressed="true"] { background: var(--yg-well-on); }
+/* A lifted pill (a row that needs you): a pale slab standing on the frost, with its hover pop. */
+.yg-lift { background: var(--yg-lift); box-shadow: var(--yg-lift-shadow); transform: translateZ(0); transition: transform var(--yg-pop-out), box-shadow var(--yg-pop-out), background-color var(--yg-pop-out); will-change: transform; }
+.yg-lift:hover { background: var(--yg-frost-hover); transform: var(--yg-pop); box-shadow: var(--yg-lift-shadow-pop); transition: transform var(--yg-pop-in), box-shadow var(--yg-pop-in); }
+/* The slab: raised, the brand blue, a lit top rim, a deep shadow beneath, a little wider than the rows; it pops the same way. */
+.yg-slab { background: var(--yg-slab); box-shadow: var(--yg-slab-shadow); border-radius: 22px; transform: translateZ(0); transition: transform var(--yg-pop-out), box-shadow var(--yg-pop-out); will-change: transform; }
+.yg-slab:hover { background: var(--yg-frost-hover); transform: var(--yg-pop); box-shadow: var(--yg-slab-shadow-pop); transition: transform var(--yg-pop-in), box-shadow var(--yg-pop-in); }
+@media (prefers-reduced-motion: reduce) {
+  .yg-lift, .yg-slab, .yg-lift:hover, .yg-slab:hover { transform: none; transition: box-shadow 160ms ease; }
+}
+/* A status dot (the reference's 10 px, with its glow in its own colour). */
+.yg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 999px; flex: none; background: var(--yg-dot, #fff); box-shadow: 0 0 10px var(--yg-dot-glow, transparent); }
+
+/* 2026-11-14 (owner: "still not liquid glass… you can't see through it"; "the bottom half seems to have some sort of blue
+   line"): on the light tones the 216 px black fade made the top half of the list an opaque black slab over any dark
+   window, and the lip and bottom shade drew a pale band above the bottom edge. Only the housing's core and halo stay. */
+/* 2026-11-15 (owner, notched Mac: "I thought the whole upper part would be black and then fade downwards"): the top
+   band beside and under the housing is solid black to 44 px, then an eased 24 px fade into the clear glass, on every tone
+   (this replaces the 216/134 px nine-stop fade and the light tones' none). Not on the pill (no fade element there). */
+.yg-fade, [data-glass-tone="light"] .yg-fade, [data-glass-tone="clearest"] .yg-fade { background: linear-gradient(180deg, #000 0, #000 44px, rgba(0,0,0,.94) 47px, rgba(0,0,0,.80) 51px, rgba(0,0,0,.58) 55px, rgba(0,0,0,.34) 59px, rgba(0,0,0,.14) 63px, rgba(0,0,0,.03) 66px, rgba(0,0,0,0) 68px); }
+[data-glass-tone="light"] .yg-rim::after, [data-glass-tone="clearest"] .yg-rim::after { display: none; }
+/* 2026-11-15, look round 2 (owner, notched Mac: "solid black way too far down. It should be solid black exactly where
+   the notch ends, and then right after that a tiny bit after, start fading down"): solid only to the housing's own
+   height (the band, 32-33 pt on a 14"/16"), then an eased 18 px fade to clear. The core and halo pseudo-elements, which
+   painted black a further ~45 px under the housing, are off. Supersedes the 44/68 px rule above. */
+.yg-fade, [data-glass-tone="light"] .yg-fade, [data-glass-tone="clearest"] .yg-fade { background: linear-gradient(180deg,#000 0, #000 var(--yg-notch-h), rgba(0,0,0,.94) calc(var(--yg-notch-h) + 2px), rgba(0,0,0,.78) calc(var(--yg-notch-h) + 5px), rgba(0,0,0,.55) calc(var(--yg-notch-h) + 8px), rgba(0,0,0,.32) calc(var(--yg-notch-h) + 11px), rgba(0,0,0,.14) calc(var(--yg-notch-h) + 14px), rgba(0,0,0,.04) calc(var(--yg-notch-h) + 16px), rgba(0,0,0,0) calc(var(--yg-notch-h) + 18px)); }
+.yg-fade::before, .yg-fade::after { display: none; }
+[data-glass-tone="light"] .yg-wash, [data-glass-tone="clearest"] .yg-wash { box-shadow: none; }
+/* Without the fade's dark over its top, the slab's slate base carries its white headline alone over a white window (2.60:1
+   measured, c2-light-levels): .42 → .56 on the light tones. The tiles stay a touch darker than the glass (owner). */
+[data-glass-tone="light"], [data-glass-tone="clearest"] { --yg-slab: var(--yg-frost); }   /* 2026-11-14: the painted frost, see :root */
+
+/* Concentric corners (owner, 2026-11-14; Apple's rule): every piece inside the island rounds at the island's radius minus
+   its side inset, so the curves stay parallel. One formula; each piece only says its inset (measured e2e: the top card
+   14 px in, a row 12, the question card 8). */
+[data-glass-list] .island-row, .island-hero, [data-claude-card] { border-radius: max(6px, calc(var(--yg-radius, 30px) - var(--yg-inset, 12px))) !important; }
+[data-glass-list] .island-row { --yg-inset: 12px; }
+.island-hero { --yg-inset: 14px; }
+[data-claude-card] { --yg-inset: 8px; }
+/* Even inset (owner, 2026-11-14): the question card sat 16 px under the glass's top edge and 8 px in from the sides and
+   bottom; it moves up to 8 all round. The housing stays clear: the glass itself starts below the notch. */
+[data-agent-card] > [data-claude-card] { margin-top: -8px; }
+/* the frosted tile: its own blur on every row and the top card */
+.yg-lift, .yg-well, .yg-slab { -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+/* 2026-11-14, night (owner: the tiles still read as "straight liquid glass" — more frost on the tiles only, the panel stays
+   clear): the brighter veil lifts a tile's ground over a white page, so the words on a tile carry a tighter, darker halo
+   (the 6 px ring is what the 3:1 rule measures; e2e c2-light-levels, c2-row-preview). */
+/* 2026-11-15 (owner: "a weird black blur behind" the words): one tight 1 px shadow, no wide glow. */
+.yg-lift, .yg-well, .yg-slab { text-shadow: 0 0 3px rgba(0, 0, 0, .75), 0 1px 1px rgba(0, 0, 0, .6); }   /* 3 px: 2 px left a recessed row 2.72:1 over white */
+
+/* ---- Tile blur (2026-11-15; useTileBlur.ts, shared/tile-blur.ts, docs/engineering/notch.md "Tile blur") ----
+   Owner: "I don't like the look of your frosted thing… I want it more blurry, like Apple's liquid glass" (a macOS 26
+   Control Center module: a clear pane, the wallpaper smeared into soft colour behind it, a thin bright rim, no grain).
+   With data-tile-blur="native" on the root a real blurred view sits under every tile, so the page stops painting the
+   frost: no grain, no milky veil, no inner glow — a light dark tint (.22) for the words, the thin lit rim, a soft
+   shadow. Without it (no add-on, the Dark look) the painted frost above stays as the fallback. The words keep their
+   halo (the text-shadow above). */
+:root[data-tile-blur="native"] {
+  /* 2026-11-15 (owner: tiles "really not transparent at all"): .22 → .13, hover .16 → .10. */
+  --yg-frost: rgba(10, 12, 18, .13);
+  --yg-frost-hover: rgba(10, 12, 18, .10);
+  --yg-tile-rim: inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 0 0 1px rgba(255, 255, 255, .12), 0 6px 18px rgba(0, 0, 0, .16);
+  --yg-tile-rim-pop: inset 0 1px 0 rgba(255, 255, 255, .46), inset 0 0 0 1px rgba(255, 255, 255, .16), 0 14px 30px rgba(0, 0, 0, .28), 0 3px 6px rgba(0, 0, 0, .16);
+  --yg-lift: var(--yg-frost); --yg-well: var(--yg-frost); --yg-slab: var(--yg-frost);
+  --yg-lift-shadow: var(--yg-tile-rim); --yg-well-shadow: var(--yg-tile-rim); --yg-slab-shadow: var(--yg-tile-rim);
+  --yg-lift-shadow-pop: var(--yg-tile-rim-pop); --yg-slab-shadow-pop: var(--yg-tile-rim-pop);
+}
+:root[data-tile-blur="native"] :is([data-glass-tone="light"], [data-glass-tone="clearest"]) { --yg-slab: var(--yg-frost); }
+:root[data-tile-blur="native"] :is(.yg-lift, .yg-well, .yg-slab) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* 2026-11-15: with the tight halo, the painted fallback's recessed row read 2.80:1 over a white page on the light tones;
+   its base goes .44 → .52 there only (the native blur never paints this). e2e c2-light-levels. */
+/* 2026-11-15, look round 2: the LIFTED row read 2.92–2.96:1 there too (whichever session is lifted, either order): it
+   takes the same .52 base. */
+:root:not([data-tile-blur="native"]) :is([data-glass-tone="light"], [data-glass-tone="clearest"]) :is(.yg-well, .yg-lift) { background: var(--yg-grain) repeat 0 0 / 140px 140px, var(--yg-veil), rgba(10, 12, 18, .52); }

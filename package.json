@@ -1,0 +1,45 @@
+{
+  "name": "notchy",
+  "productName": "Notchy",
+  "version": "0.1.0",
+  "description": "A free, open-source notch toolkit for the Mac: music, AirPods, AirDrop, timers and more.",
+  "main": "out/main/index.js",
+  "private": true,
+  "license": "MIT",
+  "author": "Noan Borel",
+  "scripts": {
+    "dev": "bash scripts/build-native.sh || true; electron-vite dev",
+    "build": "electron-vite build",
+    "native:build": "bash scripts/build-native.sh",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "bash scripts/build-native.sh && electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --publish never -c.mac.identity=null",
+    "release": "bash scripts/release.sh",
+    "release:publish": "bash scripts/publish.sh",
+    "check:clean": "vitest run test/clean.test.ts"
+  },
+  "dependencies": {
+    "node-global-key-listener": "^0.3.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/react": "^18.2.48",
+    "@types/react-dom": "^18.2.18",
+    "@vitejs/plugin-react": "^4.2.1",
+    "electron": "29.4.6",
+    "electron-builder": "^24.13.3",
+    "electron-vite": "2.3.0",
+    "node-gyp": "^10.0.0",
+    "typescript": "^5.3.3",
+    "vite": "5.4.21",
+    "vitest": "4.1.8"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/noanborel-dev/notchy.git"
+  },
+  "homepage": "https://github.com/noanborel-dev/notchy"
+}

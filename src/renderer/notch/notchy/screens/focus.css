@@ -1,0 +1,19 @@
+/* The focus timer's compact, ported verbatim from docs/design/notchy/mockups/focus.html (v6, passed), scoped under
+   .ny-focus: the 310 compact (moon leading, the countdown trailing). The hover and broken lines and the end card are
+   missed.css (.ny-missed); the set card and the running pill are timer-v2's in Focus indigo (TimerParts.tsx,
+   timerparts.css .ny-tv2.focus), 2026-11-13. */
+.ny-focus{--focus:#5E5CE6;--red:#FF453A;--t1:#f2f2f2;--t2:#8e8e8e;position:absolute;inset:0;color:var(--t1);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+.ny-focus button{all:unset;cursor:default}
+
+/* ===== compact: one glyph leading, one value trailing — the agents' 15 px line moon, white .7, and the countdown in
+   Geist white .7 (docs/design/notchy/mockups/missed/missed.html ?state=compact, C2 · Lifted v3) ===== */
+.ny-focus.cmp .lead{position:absolute;left:12px;top:8.5px;width:15px;height:15px}
+.ny-focus.cmp .lead svg{display:block;width:15px;height:15px}
+.ny-focus.cmp .time{position:absolute;right:12px;top:0;height:32px;line-height:32px;color:rgba(255,255,255,.7);font-family:"Geist",-apple-system,system-ui,sans-serif;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}
+/* Geist 14/600 tabular: a digit 8.55, the colon 4.4 — "24:12" measures 38.6 wide, the mockup's */
+.ny-focus .num{display:inline-flex;white-space:nowrap}
+.ny-focus .num .d{position:relative;display:inline-block;overflow:hidden;text-align:center}
+.ny-focus .num .d span{display:inline-block}
+.ny-focus .num .d .out{position:absolute;left:0;top:0;width:100%}
+.ny-focus.cmp .time .d{width:8.55px}
+.ny-focus.cmp .time .d.colon{width:4.4px}

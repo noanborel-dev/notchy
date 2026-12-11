@@ -1,0 +1,28 @@
+/* Ported verbatim from docs/design/notchy/mockups/meetings.html (v3, passed), scoped under .ny-meetings.
+   What it borrows and the measurements are in that file's header: the macOS 27 pill grammar for the compact
+   (one glyph leading, one tinted value trailing, 310 × 32), Apple's Mac AirDrop card for the expanded (350 × 186,
+   title 17.5 Bold over 17 Regular, the action as one capsule along the bottom — Join is the Accept capsule exactly,
+   blue on dark blue; at start time only its fill escalates to solid system blue with a white label). */
+.ny-meetings{--blue:#4BA5F1;--blue-fill:#002A58;--blue-solid:#0A84FF;--t1:#f2f2f2;--t2:#8e8e8e;position:absolute;inset:0;color:var(--t1);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+.ny-meetings button{all:unset;cursor:default}
+
+/* ===== compact ("soon"), the macOS 27 pill grammar: one glyph leading, one tinted value trailing ===== */
+.ny-meetings.cmp .lead{position:absolute;left:12px;top:8px;width:22px;height:16px}
+.ny-meetings.cmp .lead svg{display:block;width:22px;height:16px}
+.ny-meetings.cmp .trail{position:absolute;right:12px;top:0;height:32px;line-height:32px;color:var(--blue);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.1px}
+
+/* ===== expanded (card / now) ===== */
+.ny-meetings.x .glyph{position:absolute;left:22px;top:12px;width:34px;height:24px}
+.ny-meetings.x .glyph svg{display:block;width:34px;height:24px}
+.ny-meetings.x .when{position:absolute;right:22px;top:12px;height:24px;line-height:24px;font-size:15px;font-weight:600;color:var(--blue);white-space:nowrap;letter-spacing:-.1px;font-variant-numeric:tabular-nums}
+.ny-meetings.x .title{position:absolute;left:22px;right:22px;top:46px;font-size:17.5px;line-height:22px;font-weight:700;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.3px}
+.ny-meetings.x .sub{position:absolute;left:22px;right:22px;top:68px;font-size:17px;line-height:22px;font-weight:400;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ny-meetings.x .sub .dot{margin:0 4px;color:var(--t2)}
+
+/* Join — the AirDrop Accept capsule (top 114, 46 tall, inset 22, bottom padding 26): label blue on dark-blue fill */
+.ny-meetings.x .join{position:absolute;left:22px;right:22px;top:114px;height:46px;border-radius:23px;background:var(--blue-fill);
+  display:flex;align-items:center;justify-content:center;gap:6px;color:var(--blue);font-size:17px;font-weight:600;letter-spacing:-.2px}
+.ny-meetings.x .join svg{display:block;width:18px;height:13px}
+/* it is time: same geometry and label, only the fill escalates to solid system blue with a white label
+   (the macOS 27 asset's blue undo button: solid blue, white glyph) */
+.ny-meetings.x.live .join{background:var(--blue-solid);color:#fff}

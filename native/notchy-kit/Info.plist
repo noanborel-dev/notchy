@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Embedded in the NotchyKit binary (__TEXT,__info_plist; scripts/build-native.sh). The calendar prompt is answered for
+     Notchy.app, whose own Info.plist carries the same line (electron-builder.yml extendInfo); this copy is for the
+     helper's own bundle checks and for a dev run, where the responsible app is Electron. docs/LEGAL.md, Notchy. -->
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>com.notchy.notchy-kit</string>
+  <key>CFBundleName</key><string>Notchy</string>
+  <key>NSCalendarsFullAccessUsageDescription</key>
+  <string>Notchy shows your next meeting in the notch with a Join button. Your calendar is read on this Mac and never sent anywhere.</string>
+  <key>NSCalendarsUsageDescription</key>
+  <string>Notchy shows your next meeting in the notch with a Join button. Your calendar is read on this Mac and never sent anywhere.</string>
+</dict>
+</plist>

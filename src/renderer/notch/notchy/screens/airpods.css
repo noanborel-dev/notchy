@@ -1,0 +1,58 @@
+/* Ported verbatim from docs/design/notchy/mockups/airpods.html (v7, passed), scoped under .ny-airpods.
+   The card is 350×350 (radius 40), the compact pill 289×32 (radius 16); the Island draws the shape.
+   Ring colours are macOS's own batteryLevel.ca (BluetoothUIService): green on a dark green track, red under 20 %.
+   The scene and its layers are the Depth entrance's (loop/airpods-motion/a3.html, the owner's pick 2026-11-13):
+   perspective 900 from the card's top, the layers in a 3D context so a z-translate reads as distance. */
+.ny-airpods{--ring-fill:#46E674;--ring-track:#0F451F;--ring-low:#FF4150;--ring-low-track:#5F261F;
+  position:absolute;inset:0;color:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",sans-serif;-webkit-font-smoothing:antialiased}
+.ny-airpods button{all:unset;cursor:default}
+
+/* card (pro, max) */
+.ny-airpods .title{position:absolute;top:34px;left:72px;right:72px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;
+  font-weight:700;font-size:25px;line-height:30px;letter-spacing:0.35px;color:#fff}
+.ny-airpods .close{position:absolute;top:28px;right:23px;width:30px;height:30px;border-radius:50%;background:#222222;
+  display:flex;align-items:center;justify-content:center}
+.ny-airpods .close svg{display:block}
+/* The ✕ sits above the 3D scene and the scene takes no pointer (2026-11-16, owner: "trying to click X on the AirPods
+   thing… the actual X doesn't do anything"): the scene and its layers are inset 0 and transformed, so they painted over
+   the ✕ (an earlier sibling) and elementFromPoint at its centre was .layer.mid. Nothing in the scene is clickable.
+   Pinned by e2e airpods-close / airpods-close-pill. */
+.ny-airpods .close{z-index:2}
+.ny-airpods .scene{pointer-events:none}
+.ny-airpods .scene{position:absolute;inset:0;perspective:900px;perspective-origin:50% 0;transform-style:preserve-3d;transform-origin:50% 0}
+.ny-airpods .layer{position:absolute;inset:0;transform-style:preserve-3d}
+.ny-airpods .render{position:absolute}
+.ny-airpods .render img,.ny-airpods .render svg{position:absolute;display:block}
+.ny-airpods .ring{position:absolute;width:30px;height:30px;top:232px}
+.ny-airpods .pct{position:absolute;top:264px;width:110px;text-align:center;
+  font-size:15.5px;line-height:20px;font-weight:400;color:#fff;letter-spacing:-0.1px;
+  font-variant-numeric:tabular-nums}
+.ny-airpods .ring circle{fill:none;stroke-linecap:round}
+.ny-airpods .ring .track{stroke:var(--ring-track)}
+.ny-airpods .ring .fill{stroke:var(--ring-fill);transform:rotate(-90deg);transform-origin:50% 50%}
+.ny-airpods .ring.low .track{stroke:var(--ring-low-track)}
+.ny-airpods .ring.low .fill{stroke:var(--ring-low)}
+.ny-airpods .ring .bolt{fill:var(--ring-fill)}
+
+/* compact "AirPods connected": the airpodspro glyph leading, the buds' ring trailing */
+.ny-airpods .compact-glyph{position:absolute;left:10.5px;top:9px;height:14px;width:auto;display:block}
+.ny-airpods .compact-ring{position:absolute;right:6px;top:6px;width:20px;height:20px}
+
+/* the pill's glyph when the helper sent no SF Symbol (never Apple's art): one neutral grey. The card has no stand-in:
+   without its render it is the pill (AirPodsScreen.tsx). */
+.ny-airpods .standin{fill:#d9d9d9}
+.ny-airpods .standin-dim{fill:#8e8e8e}
+
+/* ===== on macOS's glass (the frost, MusicGlass.tsx; glass3-airpods.jpg): the title and percents with halos, the
+   renders too; the close disc stays its dark grey, the rings their own colours ===== */
+.ny-airpods.glass{--lg-halo:drop-shadow(0 0 6px rgba(0,0,0,.28)) drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.ny-airpods.glass .title,.ny-airpods.glass .pct,.ny-airpods.glass .render img{filter:var(--lg-halo)}
+.ny-airpods.glass .close{background:rgba(34,34,34,.9)}
+/* AirPods Max: until the helper can read the colour, the Default render is grey, which loses its outline on the dark
+   frost (port review v2) — a soft white glow keeps the shape. */
+.ny-airpods .render.max img{filter:drop-shadow(0 0 14px rgba(255,255,255,.14))}
+
+/* Tailwind's `ring` utility (a blue box-shadow) shares the class name: never on a Notchy ring (2026-11-13). */
+[data-notchy-screen] .ring{box-shadow:none}

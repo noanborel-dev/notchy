@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https:; media-src 'self'" />
+  <title>Notchy</title>
+  <style>html{margin:0;background:transparent;overflow:hidden;}body{margin:0;background:transparent;position:fixed;inset:0;overflow:clip;font-family:-apple-system,BlinkMacSystemFont,"Geist",sans-serif;}
+  /* Nothing in the notch is selectable except a real text field (Home's Today list). */
+  html,body,#root,#root *{-webkit-user-select:none;user-select:none}
+  #root input,#root textarea{-webkit-user-select:text;user-select:text}</style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="./main.tsx"></script>
+</body>
+</html>

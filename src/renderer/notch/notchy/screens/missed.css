@@ -1,0 +1,127 @@
+/* The shared "what you missed" end card in the Agents session's C2 · Lifted look, ported verbatim from
+   docs/design/notchy/mockups/missed/missed.html (v3, passed), scoped under .ny-missed (the stack) and .ny-glass (the
+   frost's layers inside the island). Meeting mode and the focus timer draw it. C2's numbers are the Agents session's
+   (c2-lifted-spec-for-end-card.md): stack 600 wide, padding 14 20 18, gap 10; rows 60 tall, radius 999, recessed; app
+   tiles 26 pt radius 7 with a hairline rim; the foot pill centred, 40 tall. Type: Geist, nothing italic. */
+
+/* ---------- the frost's layers (the Island paints the flat lens colour; these sit over it, under the stack) ---------- */
+.ny-glass{position:absolute;inset:0;pointer-events:none;border-radius:0 0 36px 36px;overflow:hidden}
+.ny-glass .smoke{position:absolute;inset:0}
+.ny-glass .sheen{position:absolute;inset:0;background:linear-gradient(118deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,0) 28%,rgba(255,255,255,0) 70%,rgba(255,255,255,.025) 100%)}
+/* black through the notch, letting go by 170 (the hover line's own fade is set inline: it ends at the island's height) */
+.ny-glass .topfade{position:absolute;left:0;top:0;width:100%;height:170px;background:linear-gradient(rgba(0,0,0,.97),rgba(0,0,0,.97) 30px,rgba(0,0,0,.84) 56px,rgba(0,0,0,.4) 100px,rgba(0,0,0,0) 170px)}
+/* the lit rim: the mockup strokes the outline 3 px (half inside), white .7 at the top fading to .12 at the bottom */
+/* No rim along the top: the island is flush with the screen's top edge and black through the notch there, so a lit
+   top edge read as a seam on the menu bar (seen on the first port, 2026-11-12). The sides and bottom keep it, and it
+   fades in below the notch's height. */
+.ny-glass .rim{position:absolute;inset:0;border-radius:0 0 36px 36px;box-shadow:inset 1.5px 0 0 rgba(255,255,255,.7),inset -1.5px 0 0 rgba(255,255,255,.7),inset 0 -1.5px 0 rgba(255,255,255,.7);-webkit-mask-image:linear-gradient(rgba(0,0,0,0) 0,rgba(0,0,0,0) 40px,rgba(0,0,0,.55) 70px,rgba(0,0,0,.4) 35%,rgba(0,0,0,.17));mask-image:linear-gradient(rgba(0,0,0,0) 0,rgba(0,0,0,0) 40px,rgba(0,0,0,.55) 70px,rgba(0,0,0,.4) 35%,rgba(0,0,0,.17))}
+
+/* ---------- the stack ---------- */
+.ny-missed{--red:#ff5a4e;--green:#3ddc63;position:absolute;left:0;top:32px;width:100%;padding:14px 20px 18px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;color:#fff;font-family:"Geist",-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none}
+.ny-missed *{box-sizing:border-box}
+.ny-missed button{all:unset;cursor:default;box-sizing:border-box}
+.ny-missed .head{height:36px;display:flex;align-items:center;padding:0 8px;margin-bottom:2px;flex:0 0 auto}
+.ny-missed .head .ic{display:flex;gap:18px;align-items:center}
+.ny-missed .head .ic.r{margin-left:auto}
+.ny-missed .head svg{width:15px;height:15px;display:block}
+.ny-missed .head .lb{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.48);letter-spacing:.02em;white-space:nowrap}
+
+/* the hero's buttons at the row's 36 tall: primary #fff/#000 (the top row's main answer only), secondary, plain */
+.ny-missed .b{display:grid;place-items:center;height:36px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap;transition:background-color .25s,color .25s,box-shadow .25s}
+.ny-missed .b.w{background:#fff;color:#000;box-shadow:0 6px 14px rgba(0,0,0,.28),inset 0 -1px 0 rgba(0,0,0,.08)}
+.ny-missed .b.d{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.2)}
+/* "Not yet": plain text at the row button's own padding (in the mockup `.row .b` comes after `.b.t`, so 18 wins over 10) */
+.ny-missed .b.t{background:none;color:rgba(255,255,255,.7)}
+.ny-missed .b:active{filter:brightness(1.1)}
+
+.ny-missed .row{height:60px;flex:0 0 auto;border-radius:999px;display:flex;align-items:center;padding:0 24px;gap:14px;background:rgba(0,0,0,.26);box-shadow:inset 0 2px 6px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.07)}
+.ny-missed .row .nm{font-size:18px;font-weight:600;color:#fff;flex:1;letter-spacing:-.01em;text-shadow:0 1px 2px rgba(0,0,0,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ny-missed .row .nm small{font-size:15px;font-weight:500;color:rgba(255,255,255,.55);margin-left:8px}
+.ny-missed .row .st{font-size:15px;font-weight:600;color:rgba(255,255,255,.7);white-space:nowrap}
+.ny-missed .row .st.red{color:var(--red)}
+.ny-missed .row .st.green{color:var(--green)}
+.ny-missed .row .ic{width:15px;height:15px;flex:none}
+.ny-missed .row .ic svg{display:block;width:15px;height:15px}
+.ny-missed .row.done .nm{color:rgba(255,255,255,.6)}
+.ny-missed .row.done .tile{opacity:.75}
+.ny-missed .row.flat{background:none;box-shadow:none}   /* hover: the line sits on the glass */
+.ny-missed .row .acts{display:flex;gap:8px;margin-left:6px}
+/* No overlap at any length (owner's live try, 2026-11-13: "Add to doc and interviews — + the 9 pick what gets built…"
+   was drawn over its own title; "1 Tab (Recommended)" / "2 Plate" crowded "Notchy: free gatin…"): the title keeps at
+   least 130 pt; the answers share at most 300 and each label truncates inside its own pill; two answers go compact. */
+.ny-missed .row .nm{min-width:130px}
+.ny-missed .row .acts{flex:0 1 auto;min-width:0;max-width:300px}
+.ny-missed .row .acts .b{display:block;line-height:36px;text-align:center;flex:0 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ny-missed .row .acts.two .b{padding:0 14px;font-size:14px;max-width:146px}
+
+/* the source's app tile: 26 pt, radius 7, a hairline inner rim; a "needs you" badge on its top-right corner */
+.ny-missed .tile{position:relative;width:26px;height:26px;border-radius:7px;flex:none;overflow:visible;box-shadow:0 1px 2px rgba(0,0,0,.35),inset 0 0 0 .5px rgba(255,255,255,.18)}
+.ny-missed .tile svg{display:block;width:26px;height:26px;border-radius:7px}
+.ny-missed .tile .badge{position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:999px;background:var(--red);box-shadow:0 0 0 2px rgba(14,9,26,.9),0 0 10px rgba(255,90,78,.8)}
+.ny-missed .tile .badge.green{background:var(--green);box-shadow:0 0 0 2px rgba(14,9,26,.9),0 0 8px rgba(61,220,99,.6)}
+
+.ny-missed .foot{align-self:center;margin-top:2px;height:40px;flex:0 0 auto;padding:0 20px;border-radius:999px;display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:rgba(255,255,255,.78);background:rgba(0,0,0,.26);box-shadow:inset 0 2px 6px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.07);white-space:nowrap}
+.ny-missed .foot .chev{width:10px;height:10px}
+.ny-missed .foot .chev svg{display:block;width:10px;height:10px;stroke:rgba(255,255,255,.6);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+.ny-missed.open .foot .chev svg{transform:rotate(180deg)}
+/* the fold: a column of done rows; past the card's cap it scrolls inside, under a 20-pt fade (v5's "never a wall") */
+.ny-missed .more{display:none;flex-direction:column;gap:10px;flex:0 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
+.ny-missed .more::-webkit-scrollbar{display:none}
+.ny-missed.open .more{display:flex}
+
+/* ============================================================================
+   ON THE GLASS (IslandFrame.glass; the card adds `.glass`): docs/design/notchy/missed-glass/missed-glass.css, round 3,
+   passed 2026-11-12 — built on the shared frost (src/renderer/shared/glass: wash, dim, band and shade, rim, the
+   housing's black) with only the card's own layers here: its notch fade, the lifted / sunk rows, the text tones and the
+   halo on every label. Nothing below applies with the glass off: the black look above is unchanged.
+   ============================================================================ */
+/* the recipe's notch fade, over the shared layers and under the stack: on the tall card solid 14 px then the measured
+   nine stops over 170 px, with the housing's solid core and its gaussian halo; on a SHORT card (the 420 lines) only the
+   full-width black, solid to 36 px and gone by 56 — no core, no halo (review v3: they showed as their own blob) */
+.ny-mg-fade{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ny-mg-fade .f{position:absolute;left:0;right:0;top:0;height:170px;background:linear-gradient(#000 0,#000 14px,rgba(0,0,0,.97) 28px,rgba(0,0,0,.92) 41px,rgba(0,0,0,.80) 67px,rgba(0,0,0,.60) 92px,rgba(0,0,0,.35) 118px,rgba(0,0,0,.10) 144px,rgba(0,0,0,0) 170px)}
+.ny-mg-fade.short .f{height:56px;background:linear-gradient(#000 0,#000 36px,rgba(0,0,0,.86) 41px,rgba(0,0,0,.58) 46px,rgba(0,0,0,.28) 51px,rgba(0,0,0,.08) 54px,rgba(0,0,0,0) 56px)}
+.ny-mg-fade .core,.ny-mg-fade .halo{position:absolute;left:50%;top:0;transform:translateX(-50%);background:#000}
+.ny-mg-fade .core{width:calc(var(--ny-notch-w,185px) + 24px);height:calc(var(--ny-notch-h,32px) + 12px);border-radius:0 0 22px 22px}
+.ny-mg-fade .halo{width:calc(var(--ny-notch-w,185px) + 90px);height:calc(var(--ny-notch-h,32px) + 45px);border-radius:0 0 44px 44px;filter:blur(22px)}
+.ny-mg-fade.short .core,.ny-mg-fade.short .halo{display:none}
+
+/* the recipe's tones (its :root, scoped here): secondary text .72, SMALL secondary text .92 (anything dimmer fails 3:1
+   once its row is lifted over a white window), the glyph halo; the lifted slab and the recessed groove */
+.ny-missed.glass{--mg-text-2:rgba(255,255,255,.72);--mg-text-3:rgba(255,255,255,.92);--mg-halo:drop-shadow(0 0 6px rgba(0,0,0,.28)) drop-shadow(0 1px 1px rgba(0,0,0,.25));
+  --lift-fill:rgba(150,152,165,.52);--lift-hi:rgba(255,255,255,.40);--recess-fill:rgba(0,0,0,.48)}
+/* the stack's own arrival on the glass (the mock's: 320 ms blurred fade at 200), once per view; the frost is there from the first frame */
+.ny-missed.arrive{animation:ny-missed-in 320ms cubic-bezier(.3,.7,.3,1) 200ms backwards}
+@keyframes ny-missed-in{from{opacity:0;filter:blur(10px)}to{opacity:1;filter:blur(0)}}
+/* every label and glyph carries the halo: the 6 px ring around a label is what the 3:1 rule measures */
+.ny-missed.glass .nm,.ny-missed.glass .st,.ny-missed.glass .lb,.ny-missed.glass .foot,.ny-missed.glass .b.t,.ny-missed.glass .b.d,.ny-missed.glass .head svg,.ny-missed.glass .row .ic svg{filter:var(--mg-halo)}
+.ny-missed.glass .head .lb{color:var(--mg-text-3)}
+.ny-missed.glass .b.d{background:rgba(255,255,255,.16)}
+.ny-missed.glass .b.t{color:var(--mg-text-3)}
+/* lifted = needs you: a half-OPAQUE pale slab (not a white tint — with blur 12 the glass carries the wallpaper's local
+   tone), a 1 px top light, a hairline under it, a real drop shadow below: ≥ 20 levels above the glass beside it */
+.ny-missed.glass .row.lift{background:linear-gradient(180deg,rgba(160,162,175,.55),var(--lift-fill) 55%,rgba(140,142,155,.50));box-shadow:inset 0 1px 0 var(--lift-hi),inset 0 -1px 0 rgba(0,0,0,.18),0 8px 20px rgba(0,0,0,.50),0 1px 2px rgba(0,0,0,.30)}
+/* sunk = done: black .48 in a groove (v3: .42 left "Tests green" only −17 against its darker side) */
+.ny-missed.glass .row.recess,.ny-missed.glass .foot.recess{background:var(--recess-fill);box-shadow:inset 0 3px 8px rgba(0,0,0,.60),inset 0 -1px 0 rgba(255,255,255,.07)}
+.ny-missed.glass .row.flat{background:none;box-shadow:none}
+.ny-missed.glass .row .nm{text-shadow:none}
+.ny-missed.glass .row .nm small{color:var(--mg-text-3)}
+.ny-missed.glass .row .st{color:var(--mg-text-2)}
+.ny-missed.glass .row.recess .nm{color:var(--mg-text-2)}
+.ny-missed.glass .row.recess .tile{opacity:.8}
+.ny-missed.glass .foot{color:var(--mg-text-2)}
+.ny-missed.glass .foot .chev svg{stroke:rgba(255,255,255,.7)}
+/* the broken line on the glass is the recipe's lifted row (padding 24, gap 14): the title white — red on a lifted row
+   cannot reach 3:1 — the detail .92 under it at 13, red only in the badge dot */
+.ny-missed.glass .row.broken{padding:0 24px;gap:14px}
+.ny-missed.glass .row.broken .nm{color:#fff;line-height:1.1;gap:2px}
+.ny-missed.glass .row.broken .nm small{color:var(--mg-text-3);font-size:13px;line-height:normal;font-weight:500}
+
+/* The broken line (BrokenLine): one C2 row in the hover's island; the answer sits in the row like a pill in a pill
+   (12 pt from the row's end), the title red with the detail grey under it. */
+.ny-missed .row.broken{padding:0 12px 0 18px;gap:12px}
+.ny-missed .row.broken .nm{color:#ff5a4e;display:flex;flex-direction:column;line-height:21px}
+/* At 420 wide the detail beside the title was cut to "shopb…" (first render, 2026-11-12): it goes under it. */
+.ny-missed .row.broken .nm small{color:rgba(255,255,255,.55);margin-left:0;font-size:13.5px;line-height:17px;overflow:hidden;text-overflow:ellipsis}
+.ny-missed .row.broken .b{all:unset;display:grid;place-items:center;height:36px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:600;white-space:nowrap;background:#fff;color:#000;box-shadow:0 6px 14px rgba(0,0,0,.28),inset 0 -1px 0 rgba(0,0,0,.08);cursor:default}

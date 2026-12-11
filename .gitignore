@@ -1,0 +1,9 @@
+.superpowers/
+node_modules/
+out/
+dist/
+.env
+native/*/build/
+.env.*
+
+!.env.example

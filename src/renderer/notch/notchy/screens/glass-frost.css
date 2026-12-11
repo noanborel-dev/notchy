@@ -1,0 +1,91 @@
+/* The frosted glass's layers over macOS's blur, ported from docs/design/notchy/mockups/glass-frosted/glass.css (round 4,
+   the owner's pick 2026-11-12) without `.lg-glass` (the lens: the native glass view does the blur), scoped under
+   .ny-frost (MusicGlass.tsx). The tokens are glass.css's :root, verbatim. */
+.ny-frost{position:absolute;inset:0;pointer-events:none;
+  --lg-wash:rgba(8,16,30,.34);          /* the cool wash white type sits on */
+  --lg-glow:rgba(255,255,255,.10);      /* the lit inner band under the rim */
+  --lg-glow-w:12px;
+  --lg-shade:rgba(0,0,0,.16);           /* darkening toward the bottom edge */
+  --lg-shade-w:22px;
+  --lg-dim-max:.56;                     /* the adaptive dim's ceiling (a plain white window) */
+  --lg-dim:var(--ny-glass-dim,0);       /* 0–1 from the desk's luminance; the stage may set --ny-glass-dim */
+  --lg-rim-w:1px;
+  --lg-rim-hi:rgba(225,240,255,.62);
+  --lg-rim-mid:rgba(225,240,255,.34);
+  --lg-rim-lo:rgba(225,240,255,.16);
+  --lg-lip:rgba(255,255,255,.06);
+  --lg-lip-w:6px;
+  --lg-fade-solid:14px;
+  /* the fade's stops are pixels, not shares of the height (home-v2 base.css, 2026-11-13): glass.css measured them on a
+     170-tall card ("nine stops to 79 % of 170 px"), where the two are the same; as shares they ran 79 % down a 250-tall
+     lyrics card or a 310-tall Home and buried the lyrics' colours and Home's lower tiles in black */
+  --lg-fade-end:134px;
+  --lg-notch-w:var(--ny-notch-w,185px);
+  --lg-notch-h:var(--ny-notch-h,32px);
+  --lg-notch-core:12px;
+  --lg-notch-halo:22px;
+  --lg-radius:40px}
+.ny-frost>*{position:absolute;inset:0;border-radius:0 0 var(--lg-radius) var(--lg-radius);pointer-events:none}
+
+/* the wash: a cool navy (or the album's tint), plus the lit inner band and the bottom shade (.lg-body::after) */
+.ny-frost .body{overflow:hidden;background:var(--lg-wash);opacity:var(--ny-glass-wash,1);
+  box-shadow:inset 0 0 var(--lg-glow-w) var(--lg-glow),inset 0 calc(-1 * var(--lg-shade-w)) var(--lg-shade-w) calc(var(--lg-shade-w) * -.55) var(--lg-shade)}
+
+/* the adaptive dim: black, alpha from the desk's luminance under the card (.lg-dim) */
+/* --ny-glass-wash / --ny-glass-dimk (NotchyStage, from Settings → Notch → Glass; shared/notchy-glass-tint.ts): how much of the dark wash
+   and dim a lighter glass keeps — 1 the passed frost, lower lets more of the desk through (owner, 2026-11-13). */
+.ny-frost .dim{background:#000;opacity:calc(var(--lg-dim) * var(--lg-dim-max) * var(--ny-glass-dimk,1))}
+
+/* a page's own colour layer (the lyrics' aurora), clipped to the island */
+.ny-frost .tint{overflow:hidden}
+
+/* the rim: a 1 px specular line whose brightness turns with the angle, and the lower lip (.lg-rim) */
+.ny-frost .rim::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:var(--lg-rim-w);
+  background:conic-gradient(from 0deg at 50% 50%,
+    var(--lg-rim-hi) 0deg,var(--lg-rim-mid) 40deg,var(--lg-rim-lo) 75deg,var(--lg-rim-mid) 110deg,
+    var(--lg-rim-hi) 140deg,var(--lg-rim-mid) 175deg,var(--lg-rim-lo) 215deg,var(--lg-rim-lo) 255deg,
+    var(--lg-rim-mid) 290deg,var(--lg-rim-hi) 325deg,var(--lg-rim-hi) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude}
+.ny-frost .rim::after{content:"";position:absolute;inset:0;border-radius:inherit;mix-blend-mode:screen;
+  box-shadow:inset 0 calc(-1 * var(--lg-lip-w)) var(--lg-lip-w) -1px var(--lg-lip)}
+
+/* the black of the notch fading into the glass: the nine-stop fade, the solid core and its halo (.lg-fade) */
+.ny-frost .fade{overflow:hidden;
+  background:linear-gradient(180deg,
+    #000 0,#000 var(--lg-fade-solid),
+    rgba(0,0,0,.97) 22px,rgba(0,0,0,.92) 32px,rgba(0,0,0,.80) 53px,rgba(0,0,0,.60) 73px,
+    rgba(0,0,0,.35) 94px,rgba(0,0,0,.10) 114px,rgba(0,0,0,0) var(--lg-fade-end))}
+.ny-frost .fade::before,.ny-frost .fade::after{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);
+  width:calc(var(--lg-notch-w) + 2 * var(--lg-notch-core));height:calc(var(--lg-notch-h) + var(--lg-notch-core));
+  background:#000;border-radius:0 0 22px 22px}
+.ny-frost .fade::before{width:calc(var(--lg-notch-w) + 2 * var(--lg-notch-core) + 3 * var(--lg-notch-halo));
+  height:calc(var(--lg-notch-h) + var(--lg-notch-core) + 1.5 * var(--lg-notch-halo));border-radius:0 0 44px 44px;filter:blur(var(--lg-notch-halo))}
+
+/* The floating pill (a display with no notch; owner, 2026-11-14: "When you have the UI pill, you don't need to have a
+   darker top part… just a liquid glass"): no housing to join, so no black fade — one even glass. */
+[data-ny-pill] .ny-frost .fade,[data-ny-pill] .ny-mg-fade{display:none}
+/* 2026-11-15 (owner's screenshot, the expanded focus card on the pill: a second darker band with a refracted copy across
+   the top): the frost filled the screen's whole box, which on the pill starts --ny-lift above the card (Island.tsx), with
+   only its bottom corners round. Its lit inner band and rim then ran across the card's top as a second, square-topped
+   strip inside the round glass. On the pill the frost is the card: its top, and every corner the card's own. */
+[data-ny-pill] .ny-frost{top:var(--ny-lift,0px)}
+[data-ny-pill] .ny-frost>*{border-radius:var(--ny-card-r,var(--lg-radius))}
+
+/* 2026-11-14 (owner, Home over a dark window vs over his wallpaper: "the tiles need to stay frosted like they are here, but
+   the background needs to look like the second screenshot"; and "the bottom half seems to have some sort of blue line").
+   On the light views the panel is Apple's glass and nothing else: the 134 px black fade read as an opaque black panel
+   over a dark window (the housing core and its halo stay, so the notch still joins), and the lit lip and the bottom
+   shade read as a pale band above the bottom edge. The tiles keep their own darker backing (light-tint.css). */
+/* 2026-11-15 (owner, notched Mac: "I thought the whole upper part would be black and then fade downwards"): the top
+   band beside and under the housing is solid black to 44 px, then an eased 24 px fade into the clear glass, on every tone
+   (this replaces the 216/134 px nine-stop fade and the light tones' none). Not on the pill (no fade element there). */
+.ny-frost .fade,[data-ny-tint=light] .ny-frost .fade{background:linear-gradient(180deg,#000 0,#000 44px,rgba(0,0,0,.94) 47px,rgba(0,0,0,.80) 51px,rgba(0,0,0,.58) 55px,rgba(0,0,0,.34) 59px,rgba(0,0,0,.14) 63px,rgba(0,0,0,.03) 66px,rgba(0,0,0,0) 68px)}
+[data-ny-tint=light] .ny-frost .rim::after{display:none}
+/* 2026-11-15, look round 2 (owner, notched Mac: "solid black way too far down. It should be solid black exactly where
+   the notch ends, and then right after that a tiny bit after, start fading down"): solid only to the housing's own
+   height (the band, 32-33 pt on a 14"/16"), then an eased 18 px fade to clear. The core and halo pseudo-elements, which
+   painted black a further ~45 px under the housing, are off. Supersedes the 44/68 px rule above. */
+.ny-frost .fade,[data-ny-tint=light] .ny-frost .fade{background:linear-gradient(180deg,#000 0, #000 var(--lg-notch-h), rgba(0,0,0,.94) calc(var(--lg-notch-h) + 2px), rgba(0,0,0,.78) calc(var(--lg-notch-h) + 5px), rgba(0,0,0,.55) calc(var(--lg-notch-h) + 8px), rgba(0,0,0,.32) calc(var(--lg-notch-h) + 11px), rgba(0,0,0,.14) calc(var(--lg-notch-h) + 14px), rgba(0,0,0,.04) calc(var(--lg-notch-h) + 16px), rgba(0,0,0,0) calc(var(--lg-notch-h) + 18px))}
+.ny-frost .fade::before,.ny-frost .fade::after{display:none}
+[data-ny-tint=light] .ny-frost .body{box-shadow:none}
