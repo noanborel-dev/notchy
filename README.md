@@ -2,7 +2,7 @@
 
 A free notch app for the Mac. Click the black notch at the top of your screen and it opens into what you need: the song that's playing, your AirPods, your battery, a shelf for files, your next call, a timer.
 
-![Notchy open under the notch](site/shots/home-everything.png)
+![Notchy open under the notch](docs/shots/home-everything.png)
 
 ## Install
 
